@@ -1,0 +1,10 @@
+[package]
+name = "udon-vm"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+udon-symbols = { path = "../udon-symbols" }
+udon = { path = "../udon" }
+enum_from = { git = "https://github.com/dandyvica/enum_from" }
+ahash = "0.8.12"

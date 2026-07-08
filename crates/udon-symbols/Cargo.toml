@@ -1,0 +1,12 @@
+[package]
+name = "udon-symbols"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "force-build"
+path = "build.rs"
+
+[dependencies]
+anyhow = "1.0.103"
+serde = { version = "1.0.228", features = ["derive"] }

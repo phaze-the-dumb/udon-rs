@@ -1,0 +1,25 @@
+.data_start
+g_457148081c402898d4d24cf8: %SystemObject, null
+g_3a1195065f338a538b03bcb8: %SystemSingle, 5.5
+g_729992654b0d8786eae4aaaf: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+g_e209424e62dbfd75499d5aa0: %SystemSingle, 1
+g_f8238678d4c1ecb7cfbfcb87: %SystemObject, null
+g_e1f4a7a23d2b162453f38233: %SystemString, "SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle"
+g_961054de983b76b3ef18f1f7: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+g_e4e7b408930b909a408b7745: %SystemObject, null
+.data_end
+.code_start
+.export _start
+_start:
+  PUSH, 0x1
+  EXTERN, 0x2
+  PUSH, 0x1
+  PUSH, 0x3
+  PUSH, 0x4
+  EXTERN, 0x5
+  PUSH, 0x4
+  PUSH, 0x1
+  COPY
+  PUSH, 0x1
+  EXTERN, 0x6
+.code_end

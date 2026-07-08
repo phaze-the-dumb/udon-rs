@@ -1,0 +1,13 @@
+[workspace]
+resolver = "3"
+members = ["crates/udon", "crates/udon-compiler", "crates/udon-symbols", "crates/deserialiser", "crates/udon-vm"]
+
+[package]
+name = "udon-rs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+udon-compiler = { path = "./crates/udon-compiler" }
+udon = { path = "./crates/udon" }
+udon-vm = { path = "./crates/udon-vm" }
