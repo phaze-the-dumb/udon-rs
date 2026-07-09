@@ -4,6 +4,7 @@ namespace UnityEngine{
   }
 
   namespace Debug{
-    void Log(void* obj) __asm__("EXTERN:UnityEngineDebug.__Log__SystemObject__SystemVoid");
+    template <typename Any>
+    void Log(Any obj) __asm__("EXTERN:UnityEngineDebug.__Log__SystemObject__SystemVoid");
   }
 }

@@ -21,12 +21,13 @@ pub struct UdonVM{
   processed_bytes: Vec<u32>,
   program_counter: usize,
   stack: VecDeque<u32>,
+  entry_points: HashMap<String, usize>,
   extern_callables: HashMap<String, UdonExternCallable, RandomState>,
   debug: bool
 }
 
 impl UdonVM{
-  pub fn load_program( program: UdonProgram ) -> Self{
+  pub fn load_program( program: &UdonProgram ) -> Self{
     if 
       program.instruction_set_identifier != INSTRUCTION_SET_IDENTIFIER ||
       program.instruction_set_version > INSTRUCTION_SET_VERSION
@@ -45,6 +46,7 @@ impl UdonVM{
       heap: program.heap.clone(),
       program_counter: 0,
       stack: VecDeque::new(),
+      entry_points: program.entry_points.clone(),
       extern_callables: map,
       debug: false
     }
@@ -58,6 +60,13 @@ impl UdonVM{
     };
 
     self.extern_callables.insert(extern_name.to_owned(), extern_);
+  }
+
+  pub fn call( &mut self, fn_name: &'static str ) -> u32{
+    let Some(addr) = self.entry_points.get(fn_name).map(|x| *x) else{ panic!("Cannot find function") };
+    
+    self.program_counter = addr;
+    self.interpret()
   }
 
   pub fn interpret( &mut self ) -> u32{
@@ -206,23 +215,5 @@ impl UdonVM{
 
   fn uint_from_bytes( bytes: &Vec<u8>, index: usize ) -> u32{
     u32::from_be_bytes([ bytes[index], bytes[index + 1], bytes[index + 2], bytes[index + 3] ])
-  }
-}
-
-impl From<( Vec<u32>, Vec<Value> )> for UdonVM{
-  fn from(value: ( Vec<u32>, Vec<Value> )) -> Self {
-    let mut map = HashMap::default();
-    for ( name, ( call, arg_count )  ) in udon_symbols::all(){
-      map.insert(name.clone(), UdonExternCallable { name, arg_count, call });
-    }
-
-    Self {
-      debug: false,
-      heap: UdonHeap::from(value.1),
-      processed_bytes: value.0,
-      program_counter: 0,
-      stack: VecDeque::new(),
-      extern_callables: map
-    }
   }
 }

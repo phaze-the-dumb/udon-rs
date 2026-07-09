@@ -61,6 +61,13 @@ impl CompileTimeHeap{
   pub fn get_heap_addr( &self, llvm_addr: u64 ) -> usize{
     self.llvm_to_udon_heap_lookup.get(&llvm_addr).unwrap().clone()
   }
+
+  pub fn get_or_create_null_heap_addr( &mut self, llvm_addr: u64 ) -> usize{
+    dbg!(&self.llvm_to_udon_heap_lookup);
+    self.llvm_to_udon_heap_lookup
+      .get(&llvm_addr).map(|x| *x)
+      .unwrap_or_else(|| self.push_llvm_value(llvm_addr, Value::Null))
+  }
 }
 
 impl Into<UdonHeap> for CompileTimeHeap {

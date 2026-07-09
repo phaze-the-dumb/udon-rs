@@ -13,6 +13,21 @@ pub fn SystemSingle__op_Addition__SystemSingle_SystemSingle__SystemSingle(values
  Value::from(val1 + val2)
 }
 
+pub fn SystemInt32__op_Addition__SystemInt32_SystemInt32__SystemInt32(values: Vec<Value>)-> Value {
+  let val1 = <i32 as CsValueExt>::try_from(values[1].clone()).unwrap();
+  let val2 = <i32 as CsValueExt>::try_from(values[2].clone()).unwrap();
+  drop(values);
+
+ Value::from(val1 + val2)
+}
+pub fn SystemInt32__op_LessThan__SystemInt32_SystemInt32__SystemBool(values: Vec<Value>)-> Value {
+  let op1 = <i32 as CsValueExt>::try_from(values[1].clone()).unwrap();
+  let op2 = <i32 as CsValueExt>::try_from(values[2].clone()).unwrap();
+  drop(values);
+
+ Value::from(op1.lt(&op2))
+}
+
 pub fn SystemDouble__op_Addition__SystemDouble_SystemDouble__SystemDouble(values: Vec<Value>)-> Value {
   let val1 = <f64 as CsValueExt>::try_from(values[1].clone()).unwrap();
   let val2 = <f64 as CsValueExt>::try_from(values[2].clone()).unwrap();
@@ -77,7 +92,7 @@ pub fn UnityEngineMathf__Ceil__SystemSingle__SystemSingle(values: Vec<Value>)-> 
 
  Value::from(val1.ceil())
 }
-pub fn UnityEngineMathf__CeilToInt__SystemSingle__SystemInt(values: Vec<Value>)-> Value {
+pub fn UnityEngineMathf__CeilToInt__SystemSingle__SystemInt32(values: Vec<Value>)-> Value {
   let val1 = <f32 as CsValueExt>::try_from(values[1].clone()).unwrap();
   drop(values);
 
@@ -89,7 +104,7 @@ pub fn UnityEngineMathf__Floor__SystemSingle__SystemSingle(values: Vec<Value>)->
 
  Value::from(val1.floor())
 }
-pub fn UnityEngineMathf__FloorToInt__SystemSingle__SystemInt(values: Vec<Value>)-> Value {
+pub fn UnityEngineMathf__FloorToInt__SystemSingle__SystemInt32(values: Vec<Value>)-> Value {
   let val1 = <f32 as CsValueExt>::try_from(values[1].clone()).unwrap();
   drop(values);
 
@@ -169,6 +184,8 @@ pub fn all() -> HashMap<String, ( Box<dyn FnMut(Vec<Value>) -> Value + 'static>,
   let mut map: HashMap<String, ( Box<dyn FnMut(Vec<Value>) -> Value + 'static>, usize )> = HashMap::new();
 
   map.insert("SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle".to_owned(), ( Box::new(SystemSingle__op_Addition__SystemSingle_SystemSingle__SystemSingle), 3 ));
+  map.insert("SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32".to_owned(), ( Box::new(SystemInt32__op_Addition__SystemInt32_SystemInt32__SystemInt32), 3 ));
+  map.insert("SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBool".to_owned(), ( Box::new(SystemInt32__op_LessThan__SystemInt32_SystemInt32__SystemBool), 3 ));
   map.insert("SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble".to_owned(), ( Box::new(SystemDouble__op_Addition__SystemDouble_SystemDouble__SystemDouble), 3 ));
   map.insert("UnityEngineMathf.__Abs__SystemSingle__SystemSingle".to_owned(), ( Box::new(UnityEngineMathf__Abs__SystemSingle__SystemSingle), 2 ));
   map.insert("UnityEngineMathf.__Approximately__SystemSingle_SystemSingle__SystemBool".to_owned(), ( Box::new(UnityEngineMathf__Approximately__SystemSingle_SystemSingle__SystemBool), 3 ));
@@ -179,9 +196,9 @@ pub fn all() -> HashMap<String, ( Box<dyn FnMut(Vec<Value>) -> Value + 'static>,
   map.insert("UnityEngineMathf.__Atan__SystemSingle__SystemSingle".to_owned(), ( Box::new(UnityEngineMathf__Atan__SystemSingle__SystemSingle), 2 ));
   map.insert("UnityEngineMathf.__Tan__SystemSingle__SystemSingle".to_owned(), ( Box::new(UnityEngineMathf__Tan__SystemSingle__SystemSingle), 2 ));
   map.insert("UnityEngineMathf.__Ceil__SystemSingle__SystemSingle".to_owned(), ( Box::new(UnityEngineMathf__Ceil__SystemSingle__SystemSingle), 2 ));
-  map.insert("UnityEngineMathf.__CeilToInt__SystemSingle__SystemInt".to_owned(), ( Box::new(UnityEngineMathf__CeilToInt__SystemSingle__SystemInt), 2 ));
+  map.insert("UnityEngineMathf.__CeilToInt__SystemSingle__SystemInt32".to_owned(), ( Box::new(UnityEngineMathf__CeilToInt__SystemSingle__SystemInt32), 2 ));
   map.insert("UnityEngineMathf.__Floor__SystemSingle__SystemSingle".to_owned(), ( Box::new(UnityEngineMathf__Floor__SystemSingle__SystemSingle), 2 ));
-  map.insert("UnityEngineMathf.__FloorToInt__SystemSingle__SystemInt".to_owned(), ( Box::new(UnityEngineMathf__FloorToInt__SystemSingle__SystemInt), 2 ));
+  map.insert("UnityEngineMathf.__FloorToInt__SystemSingle__SystemInt32".to_owned(), ( Box::new(UnityEngineMathf__FloorToInt__SystemSingle__SystemInt32), 2 ));
   map.insert("UnityEngineMathf.__Clamp__SystemSingle_SystemSingle_SystemSingle__SystemSingle".to_owned(), ( Box::new(UnityEngineMathf__Clamp__SystemSingle_SystemSingle_SystemSingle__SystemSingle), 4 ));
   map.insert("UnityEngineMathf.__Clamp01__SystemSingle__SystemSingle".to_owned(), ( Box::new(UnityEngineMathf__Clamp01__SystemSingle__SystemSingle), 2 ));
   map.insert("UnityEngineMathf.__Min__SystemSingle_SystemSingle__SystemSingle".to_owned(), ( Box::new(UnityEngineMathf__Min__SystemSingle_SystemSingle__SystemSingle), 3 ));

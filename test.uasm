@@ -1,25 +1,26 @@
 .data_start
-g_457148081c402898d4d24cf8: %SystemObject, null
-g_3a1195065f338a538b03bcb8: %SystemSingle, 5.5
-g_729992654b0d8786eae4aaaf: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
-g_e209424e62dbfd75499d5aa0: %SystemSingle, 1
-g_f8238678d4c1ecb7cfbfcb87: %SystemObject, null
-g_e1f4a7a23d2b162453f38233: %SystemString, "SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle"
-g_961054de983b76b3ef18f1f7: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
-g_e4e7b408930b909a408b7745: %SystemObject, null
+g_1f5650f2c2049882a436325d: %SystemSingle, 0.1
+g_5a086cb80ce5a20fac210130: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+g_4a7be0288cab9e6062a9a385: %SystemSingle, 1
+g_ff28b396f6fed386d0c562fd: %SystemObject, null
+g_20ec4f4ccfeba3bc7755e184: %SystemString, "SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle"
+g_ad22ac7e2a880d15cf311aab: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+g_4288b3cb6b6dd7dd687db96c: %SystemObject, null
 .data_end
 .code_start
 .export _start
 _start:
-  PUSH, 0x1
-  EXTERN, 0x2
-  PUSH, 0x1
+  PUSH, 0x0
+  EXTERN, 0x1
+  PUSH, 0x0
+  PUSH, 0x2
   PUSH, 0x3
-  PUSH, 0x4
-  EXTERN, 0x5
-  PUSH, 0x4
-  PUSH, 0x1
+  EXTERN, 0x4
+  PUSH, 0x3
+  PUSH, 0x0
   COPY
-  PUSH, 0x1
-  EXTERN, 0x6
+  PUSH, 0x0
+  EXTERN, 0x5
+  PUSH, 0x6
+  JUMP, 0x7FFFFFFF
 .code_end

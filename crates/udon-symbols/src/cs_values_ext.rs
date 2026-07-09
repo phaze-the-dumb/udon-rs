@@ -20,12 +20,6 @@ impl CsValueExt for String{
   fn try_from(value: Value) -> Result<Self, Self::Error> { value.as_string() }
 }
 
-impl CsValueExt for u32{
-  type Error = anyhow::Error;
-
-  fn try_from(value: Value) -> Result<Self, Self::Error> { value.as_uint() }
-}
-
 impl CsValueExt for f32{
   type Error = anyhow::Error;
 
@@ -36,4 +30,40 @@ impl CsValueExt for f64{
   type Error = anyhow::Error;
 
   fn try_from(value: Value) -> Result<Self, Self::Error> { value.as_double() }
+}
+
+impl CsValueExt for i16{
+  type Error = anyhow::Error;
+
+  fn try_from(value: Value) -> Result<Self, Self::Error> { value.as_short() }
+}
+
+impl CsValueExt for i32{
+  type Error = anyhow::Error;
+
+  fn try_from(value: Value) -> Result<Self, Self::Error> { value.as_int() }
+}
+
+impl CsValueExt for i64{
+  type Error = anyhow::Error;
+
+  fn try_from(value: Value) -> Result<Self, Self::Error> { value.as_long() }
+}
+
+impl CsValueExt for u16{
+  type Error = anyhow::Error;
+
+  fn try_from(value: Value) -> Result<Self, Self::Error> { value.as_ushort() }
+}
+
+impl CsValueExt for u32{
+  type Error = anyhow::Error;
+
+  fn try_from(value: Value) -> Result<Self, Self::Error> { value.as_uint() }
+}
+
+impl CsValueExt for u64{
+  type Error = anyhow::Error;
+
+  fn try_from(value: Value) -> Result<Self, Self::Error> { value.as_ulong() }
 }

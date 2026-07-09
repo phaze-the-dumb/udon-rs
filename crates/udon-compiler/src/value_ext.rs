@@ -28,7 +28,6 @@ impl LLVMValueExt for BasicValueEnum<'_>{
         }
       },
       BasicValueEnum::IntValue(val) => {
-        if val.is_null(){ return Ok(Value::Null) }
         if !val.is_const(){ bail!("Not a constant") }
 
         let type_ = val.get_type();
@@ -57,7 +56,6 @@ impl LLVMValueExt for BasicValueEnum<'_>{
         }
       },
       BasicValueEnum::FloatValue(val) => {
-        if val.is_null(){ return Ok(Value::Null) }
         if !val.is_const(){ bail!("Not a constant") }
 
         let type_ = val.get_type();

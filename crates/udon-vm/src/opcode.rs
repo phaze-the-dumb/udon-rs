@@ -1,6 +1,6 @@
 use enum_from::EnumTryFrom;
 
-#[derive(Debug, PartialEq, EnumTryFrom)]
+#[derive(Debug, PartialEq, EnumTryFrom, Clone)]
 #[repr(u32)]
 pub enum OpCode{
   Nop = 0,

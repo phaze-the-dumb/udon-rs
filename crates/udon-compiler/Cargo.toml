@@ -12,3 +12,4 @@ rand = "0.10.2"
 hex = "0.4.3"
 anyhow = "1.0.103"
 rustc-demangle = "0.1.27"
+phf = { version = "0.14.0", features = [ "macros" ] }

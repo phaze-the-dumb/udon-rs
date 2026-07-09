@@ -224,13 +224,13 @@ fn get_cs_type_from_rust_type( rust: &str ) -> String{
     "f32" => { "SystemSingle" },
     "f64" => { "SystemDouble" },
 
-    "i16" => { "SystemShort" },
-    "i32" => { "SystemInt" },
-    "i64" => { "SystemLong" },
+    "i16" => { "SystemInt16" },
+    "i32" => { "SystemInt32" },
+    "i64" => { "SystemInt64" },
 
-    "u16" => { "SystemUShort" },
-    "u32" => { "SystemUInt" },
-    "u64" => { "SystemULong" },
+    "u16" => { "SystemUInt16" },
+    "u32" => { "SystemUInt32" },
+    "u64" => { "SystemUInt64" },
 
     "bool" => { "SystemBool" },
 

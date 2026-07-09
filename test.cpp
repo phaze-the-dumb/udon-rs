@@ -2,12 +2,10 @@
 
 using namespace UnityEngine;
 
-int main(){
-  float x = 5.5;
+extern "C" void Start(){
+  float x = 0.1f;
 
-  Debug::Log(&x);
-  x += 1;
-  Debug::Log(&x);
-
-  return 0;
-}
+  Debug::Log(x);
+  x += 1.0f;
+  Debug::Log(x);
+} 

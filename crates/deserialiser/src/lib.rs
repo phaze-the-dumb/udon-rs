@@ -116,7 +116,7 @@ impl Deserialiser{
       EntryTypes::NamedStartOfReferenceNode |
       EntryTypes::UnnamedStartOfReferenceNode => {
         let ( type_, type_id ) = self.read_type_entry();
-        let id = self.buf.get_i32_le();
+        let _id = self.buf.get_i32_le();
 
         ( type_, type_id )
       },
