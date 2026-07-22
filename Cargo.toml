@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/udon", "crates/udon-compiler", "crates/udon-symbols", "crates/deserialiser", "crates/udon-vm", "crates/udon-explainer/src-tauri"]
+members = ["crates/udon", "crates/udon-compiler", "crates/udon-symbols", "crates/deserialiser", "crates/udon-vm", "crates/udon-explainer/src-tauri", "crates/uasm"]
 
 [package]
 name = "udon-rs"

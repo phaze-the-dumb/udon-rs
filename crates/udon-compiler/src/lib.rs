@@ -1,6 +1,6 @@
 use std::collections:: VecDeque;
 
-use inkwell::{IntPredicate, context::Context, module::Module, types::BasicTypeEnum, values::{AsValueRef, BasicValueEnum, InstructionOpcode, Operand}};
+use inkwell::{FloatPredicate, IntPredicate, context::Context, module::Module, types::BasicTypeEnum, values::{AsValueRef, BasicValueEnum, InstructionOpcode, Operand}};
 use udon::UdonProgram;
 use udon_symbols::Value;
 use udon_vm::OpCode;
@@ -157,11 +157,6 @@ pub fn compile( path: &'static str ) -> UdonProgram{
               n @ _ => { panic!("Invalid int size: {}", n) }
             };
 
-            let op1 = get_heap_addr_from_value_enum(ops[0].value().unwrap(), &mut udon_heap);
-            let op2 = get_heap_addr_from_value_enum(ops[1].value().unwrap(), &mut udon_heap);
-
-            dbg!(&op1, &op2);
-
             let cmp_type = i.get_icmp_predicate().unwrap();
             dbg!(type_, cmp_type);
 
@@ -180,6 +175,50 @@ pub fn compile( path: &'static str ) -> UdonProgram{
             };
 
             let extern_cmd: String = format!("System{unsigned}{type_}.__op_{extern_func}__System{unsigned}{type_}_System{unsigned}{type_}__SystemBool");
+            dbg!(&extern_cmd);
+
+            call_extern(
+              &extern_cmd, 
+              2, 
+              address, 
+              ops,
+              &mut udon_heap, 
+              &mut udon_block
+            );
+          },
+          InstructionOpcode::FCmp => {
+            let BasicTypeEnum::FloatType(int) = ops[0].value().unwrap().get_type() else { panic!("Non int passed to ICmp, {:?}", ops[0])};
+            let type_ = match int.get_bit_width(){
+              32 => "Single",
+              64 => "Double",
+              n @ _ => { panic!("Invalid int size: {}", n) }
+            };
+
+            let cmp_type = i.get_fcmp_predicate().unwrap();
+            dbg!(type_, cmp_type);
+
+            let extern_func = match cmp_type{
+              FloatPredicate::OEQ => "Equality", // ordered and equal
+              FloatPredicate::OGT => "GreaterThan", // ordered and greater than
+              FloatPredicate::OGE => "GreaterThanOrEqual", // ordered and greater than or equal
+              FloatPredicate::OLT => "LessThan", // ordered and less than
+              FloatPredicate::OLE => "LessThanOrEqual", // ordered and less than or equal
+              FloatPredicate::ONE => "Inequality", // ordered and not equal,
+              FloatPredicate::ORD => { unimplemented!() }, // ordered (no nans)
+
+              FloatPredicate::UEQ => "Equality", // unordered or equal
+              FloatPredicate::UGT => "GreaterThan", // unordered or greater than
+              FloatPredicate::UGE => "GreaterThanOrEqual", // unordered or greater than or equal
+              FloatPredicate::ULT => "LessThan", // unordered or less than
+              FloatPredicate::ULE => "LessThanOrEqual", // unordered or less than or equal
+              FloatPredicate::UNE => "Inequality", // unordered or not equal
+              FloatPredicate::UNO => { unimplemented!() }, // unordered (either nans)
+
+              FloatPredicate::PredicateFalse => { unimplemented!() } // False
+              FloatPredicate::PredicateTrue => { unimplemented!() } // True
+            };
+
+            let extern_cmd: String = format!("System{type_}.__op_{extern_func}__System{type_}_System{type_}__SystemBool");
             dbg!(&extern_cmd);
 
             call_extern(

@@ -1,59 +1,35 @@
 .data_start
 _0x0: %SystemSingle, 0.1
-_0x1: %SystemObject, null
-_0x2: %SystemInt32, 0
-_0x3: %SystemObject, null
-_0x4: %SystemInt32, 5
-_0x5: %SystemInt32, 5
+_0x1: %SystemSingle, 5
+_0x2: %SystemObject, null
+_0x3: %SystemString, "SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBool"
+_0x4: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+_0x5: %SystemSingle, 1
 _0x6: %SystemObject, null
-_0x7: %SystemString, "SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBool"
-_0x8: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
-_0x9: %SystemSingle, 1
-_0xa: %SystemObject, null
-_0xb: %SystemString, "SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle"
-_0xc: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
-_0xd: %SystemInt32, 1
-_0xe: %SystemObject, null
-_0xf: %SystemString, "SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32"
-_0x10: %SystemObject, null
+_0x7: %SystemString, "SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle"
+_0x8: %SystemObject, null
 .data_end
 .code_start
 .export _start
 _start:
+  JUMP, 0x8
   PUSH, 0x0
-  PUSH, 0x3
-  COPY
-  PUSH, 0x3
   PUSH, 0x1
-  COPY
-  JUMP, 0x30
   PUSH, 0x2
+  EXTERN, 0x3
+  PUSH, 0x2
+  JUMP_IF_FALSE, 0x40
+  JUMP, 0x8C
+  PUSH, 0x0
+  EXTERN, 0x4
+  PUSH, 0x0
   PUSH, 0x5
   PUSH, 0x6
   EXTERN, 0x7
   PUSH, 0x6
-  JUMP_IF_FALSE, 0x100
-  JUMP, 0x68
-  PUSH, 0x1
-  EXTERN, 0x8
-  PUSH, 0x1
-  PUSH, 0x9
-  PUSH, 0xA
-  EXTERN, 0xB
-  PUSH, 0xA
-  PUSH, 0x1
+  PUSH, 0x0
   COPY
-  PUSH, 0x1
-  EXTERN, 0xC
-  JUMP, 0xC4
-  PUSH, 0x2
-  PUSH, 0xD
-  PUSH, 0xE
-  EXTERN, 0xF
-  PUSH, 0xE
-  PUSH, 0x2
-  COPY
-  JUMP, 0x30
-  PUSH, 0x10
+  JUMP, 0x8
+  PUSH, 0x8
   JUMP, 0x7FFFFFFF
 .code_end

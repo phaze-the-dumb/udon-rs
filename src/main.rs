@@ -9,6 +9,6 @@ fn main() {
   println!("\n\n\nVM:");
 
   let mut vm = UdonVM::load_program(&program);
-  vm.debug();
+  // vm.debug();
   vm.call("_start");
 }

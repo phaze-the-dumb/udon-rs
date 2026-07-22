@@ -12,6 +12,13 @@ pub fn SystemSingle__op_Addition__SystemSingle_SystemSingle__SystemSingle(values
 
  Value::from(val1 + val2)
 }
+pub fn SystemSingle__op_LessThan__SystemSingle_SystemSingle__SystemBool(values: Vec<Value>)-> Value {
+  let op1 = <f32 as CsValueExt>::try_from(values[1].clone()).unwrap();
+  let op2 = <f32 as CsValueExt>::try_from(values[2].clone()).unwrap();
+  drop(values);
+
+ Value::from(op1.lt(&op2))
+}
 
 pub fn SystemInt32__op_Addition__SystemInt32_SystemInt32__SystemInt32(values: Vec<Value>)-> Value {
   let val1 = <i32 as CsValueExt>::try_from(values[1].clone()).unwrap();
@@ -191,6 +198,7 @@ pub fn all() -> HashMap<String, ( Box<dyn FnMut(Vec<Value>) -> Value + 'static>,
   let mut map: HashMap<String, ( Box<dyn FnMut(Vec<Value>) -> Value + 'static>, usize )> = HashMap::new();
 
   map.insert("SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle".to_owned(), ( Box::new(SystemSingle__op_Addition__SystemSingle_SystemSingle__SystemSingle), 3 ));
+  map.insert("SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBool".to_owned(), ( Box::new(SystemSingle__op_LessThan__SystemSingle_SystemSingle__SystemBool), 3 ));
   map.insert("SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32".to_owned(), ( Box::new(SystemInt32__op_Addition__SystemInt32_SystemInt32__SystemInt32), 3 ));
   map.insert("SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBool".to_owned(), ( Box::new(SystemInt32__op_LessThan__SystemInt32_SystemInt32__SystemBool), 3 ));
   map.insert("SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBool".to_owned(), ( Box::new(SystemInt32__op_Equality__SystemInt32_SystemInt32__SystemBool), 3 ));
