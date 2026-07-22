@@ -11,7 +11,6 @@ mod value_ext;
 mod llvm;
 mod compile_time_heap;
 mod byte_code_compiler;
-pub mod uasm;
 
 pub fn compile( path: &'static str ) -> UdonProgram{
   let output_path = llvm::clang::compile_clang_to_ir(path);

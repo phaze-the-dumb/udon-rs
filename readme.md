@@ -8,3 +8,4 @@ This repo contains a few WIP udon experiments in rust
 - [crates/udon-symbols](https://git.phazed.xyz/phaz/udon-rs/src/branch/main/crates/udon-symbols): Contains the `Value` enum + definitions for external Udon calls.
 - [crates/udon-vm](https://git.phazed.xyz/phaz/udon-rs/src/branch/main/crates/udon-vm): A port of the Udon VM into rust.
 - [crates/udon-explainer](https://git.phazed.xyz/phaz/udon-rs/src/branch/main/crates/udon-explainer): A UI tool that allows you to step through generated Udon Assembly.
+- [crates/uasm](https://git.phazed.xyz/phaz/udon-rs/src/branch/main/crates/uasm): A small utility to read and write UASM code.

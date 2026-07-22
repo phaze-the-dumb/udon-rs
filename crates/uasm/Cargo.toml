@@ -1,0 +1,8 @@
+[package]
+name = "uasm"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+udon-vm = { path = "../udon-vm" }
+udon = { path = "../udon" }

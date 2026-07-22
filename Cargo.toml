@@ -11,3 +11,4 @@ edition = "2024"
 udon-compiler = { path = "./crates/udon-compiler" }
 udon = { path = "./crates/udon" }
 udon-vm = { path = "./crates/udon-vm" }
+uasm = { path = "./crates/uasm" }

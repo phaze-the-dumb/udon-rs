@@ -1,10 +1,9 @@
-use udon_compiler::uasm;
 use udon_vm::UdonVM;
 
 fn main() {
   let program = udon_compiler::compile("test.cpp");
   // dbg!(&program);
-  uasm::write_uasm(&program, "test.uasm");
+  uasm::write_uasm_to_path(&program, "test.uasm");
 
   println!("\n\n\nVM:");
 
