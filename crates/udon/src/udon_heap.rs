@@ -1,7 +1,7 @@
 use anyhow::bail;
 use udon_symbols::{CsValueExt, Value};
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct UdonHeap{
   values: Vec<Value>
 }

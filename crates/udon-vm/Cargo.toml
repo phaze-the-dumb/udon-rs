@@ -8,3 +8,4 @@ udon-symbols = { path = "../udon-symbols" }
 udon = { path = "../udon" }
 enum_from = { git = "https://github.com/dandyvica/enum_from" }
 ahash = "0.8.12"
+serde = { version = "1.0.229", features = [ "derive" ] }

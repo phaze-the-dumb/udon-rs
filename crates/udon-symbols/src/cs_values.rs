@@ -2,7 +2,8 @@ use std::collections::HashMap;
 
 use anyhow::bail;
 
-#[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, serde::Deserialize, serde::Serialize)]
+#[serde(tag = "t", content = "c")]
 pub enum Value{
   Struct{ name: Option<String>, id: i32, value: HashMap<String, Value> },
   Array(Vec<( Option<String>, Value )>),
@@ -93,7 +94,7 @@ impl Value{
     if let Self::Struct { id: _, name: _, value } = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -101,7 +102,7 @@ impl Value{
     if let Self::Array(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -109,7 +110,7 @@ impl Value{
     if let Self::String(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -117,7 +118,7 @@ impl Value{
     if let Self::UShort(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -125,7 +126,7 @@ impl Value{
     if let Self::Short(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -133,7 +134,7 @@ impl Value{
     if let Self::UInt(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -141,7 +142,7 @@ impl Value{
     if let Self::Int(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -149,7 +150,7 @@ impl Value{
     if let Self::ULong(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -157,7 +158,7 @@ impl Value{
     if let Self::Long(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -165,7 +166,7 @@ impl Value{
     if let Self::Bool(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -173,7 +174,7 @@ impl Value{
     if let Self::Float(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -181,7 +182,7 @@ impl Value{
     if let Self::Double(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -189,7 +190,7 @@ impl Value{
     if let Self::Byte(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -197,7 +198,7 @@ impl Value{
     if let Self::Bytes(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 
@@ -205,7 +206,7 @@ impl Value{
     if let Self::InternalReference(value) = self{
       Ok(value.clone())
     } else{
-      bail!("Invalid type")
+      bail!("Invalid type {:?}", self)
     }
   }
 }

@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use indexmap::IndexMap;
 use phf::phf_map;
 use udon_vm::OpCode;
 
@@ -12,19 +13,19 @@ static EXPORTABLE_FUNCTIONS: phf::Map<&'static str, &'static str> = phf_map! {
 pub enum UdonInstruction{
   OpCode(OpCode),
   Value(u32),
-  CallInternal(String)
+  CallInternal(String),
+  BlockAddr(u64),
 }
 
 #[derive(Debug)]
-pub struct ByteCodeFunction<'a>{
-  name: String,
+pub struct ByteCodeBlock{
+  name: u64,
   instructions: Vec<UdonInstruction>,
-  compiler: &'a mut ByteCodeCompiler
 }
 
-impl ByteCodeFunction<'_>{
-  pub fn build( self ){
-    self.compiler.functions.insert(self.name, self.instructions);
+impl ByteCodeBlock{
+  pub fn build( self, func: &mut ByteCodeFunction ){
+    func.blocks.insert(self.name, self.instructions);
   }
 
   /// Instructions to copy a value in the heap from one address to the other
@@ -52,19 +53,42 @@ impl ByteCodeFunction<'_>{
   pub fn call_internal( &mut self, func_name: String ){
     self.instructions.push(UdonInstruction::CallInternal(func_name));
   }
+
+  /// Insert the final address of a block.
+  pub fn inst_block_llvm_addr( &mut self, llvm_addr: u64 ){
+    self.instructions.push(UdonInstruction::BlockAddr(llvm_addr));
+  }
+}
+
+#[derive(Debug)]
+pub struct ByteCodeFunction{
+  name: String,
+  blocks: IndexMap<u64, Vec<UdonInstruction>>
+}
+
+impl ByteCodeFunction{
+  pub fn define_block( &self, name: u64 ) -> ByteCodeBlock{
+    ByteCodeBlock { 
+      name, 
+      instructions: vec![],
+    }
+  }
+
+  pub fn build( self, udon_compiler: &mut ByteCodeCompiler ){
+    udon_compiler.functions.insert(self.name.clone(), self);
+  }
 }
 
 #[derive(Default, Debug)]
 pub struct ByteCodeCompiler{
-  functions: HashMap<String, Vec<UdonInstruction>>
+  functions: HashMap<String, ByteCodeFunction>
 }
 
 impl ByteCodeCompiler{
-  pub fn define_fn<'a>( &'a mut self, name: String ) -> ByteCodeFunction<'a>{
+  pub fn define_fn( &self, name: String ) -> ByteCodeFunction{
     ByteCodeFunction {
       name,
-      instructions: vec![],
-      compiler: self
+      blocks: IndexMap::new()
     }
   }
 
@@ -76,7 +100,7 @@ impl ByteCodeCompiler{
       let Some(udon_fn_name) = EXPORTABLE_FUNCTIONS.get(&fn_name).map(|x| *x) else { continue; };
       entry_points.insert(udon_fn_name.to_owned(), bytes.len());
 
-      compile_function(&mut bytes, fn_body, &self.functions);
+      compile_function(&mut bytes, &fn_body.blocks, &self.functions);
 
       bytes.push((OpCode::Jump as u32).to_be_bytes());
       bytes.push(i32::MAX.to_be_bytes());
@@ -93,17 +117,41 @@ pub struct CompiledUdon{
 
 fn compile_function( 
   bytes: &mut Vec<[ u8; 4 ]>, 
-  fn_body: &Vec<UdonInstruction>,
-  functions: &HashMap<String, Vec<UdonInstruction>>
-){
-  for inst in fn_body{
-    match inst.clone(){
-      UdonInstruction::CallInternal(call_fn_name) => {
-        let fn_body = functions.get(&call_fn_name).unwrap();
-        compile_function(bytes, fn_body, functions);
-      },
-      UdonInstruction::OpCode(opcode) => bytes.push((opcode as u32).to_be_bytes()),
-      UdonInstruction::Value(value) => bytes.push(value.to_be_bytes())
+  fn_body: &IndexMap<u64, Vec<UdonInstruction>>,
+  functions: &HashMap<String, ByteCodeFunction>
+) -> usize{
+  let mut byte_code_index = 0;
+  let mut byte_code = Vec::new();
+  let mut blocks = HashMap::new();
+
+  for ( block_addr, block ) in fn_body{
+    blocks.insert(*block_addr, byte_code_index);
+
+    for inst in block{
+      match inst.clone(){
+        UdonInstruction::CallInternal(call_fn_name) => {
+          let fn_body = functions.get(&call_fn_name).unwrap();
+          let length = compile_function(bytes, &fn_body.blocks, functions);
+          
+          byte_code_index += length;
+        },
+        n @ _ => {
+          byte_code_index += 4;
+          byte_code.push(n)
+        }
+      }
     }
   }
+
+  let length = byte_code.len() * 4;
+  for byte in byte_code{
+    match byte{
+      UdonInstruction::CallInternal(_) => panic!("Functions should already be inlined"),
+      UdonInstruction::BlockAddr(addr) => bytes.push((*blocks.get(&addr).unwrap() as u32).to_be_bytes()),
+      UdonInstruction::OpCode(code) => bytes.push((code as u32).to_be_bytes()),
+      UdonInstruction::Value(value) => bytes.push(value.to_be_bytes()),
+    }
+  }
+
+  length
 }

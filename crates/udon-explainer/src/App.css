@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+.executing{
+  background: #00ccff;
+}
+
+.executing-next{
+  background: #00cab687;
+}
+
+.selected{
+  background: #800235;
+}

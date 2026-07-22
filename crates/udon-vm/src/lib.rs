@@ -19,7 +19,7 @@ const INSTRUCTION_SET_VERSION: i32 = 1;
 pub struct UdonVM{
   heap: UdonHeap,
   processed_bytes: Vec<u32>,
-  program_counter: usize,
+  pub program_counter: usize,
   stack: VecDeque<u32>,
   entry_points: HashMap<String, usize>,
   extern_callables: HashMap<String, UdonExternCallable, RandomState>,
@@ -62,8 +62,16 @@ impl UdonVM{
     self.extern_callables.insert(extern_name.to_owned(), extern_);
   }
 
+  pub fn get_heap(&self) -> Vec<Value>{
+    self.heap.get_values()
+  }
+
+  pub fn get_stack(&self) -> Vec<u32>{
+    self.stack.clone().into()
+  }
+
   pub fn call( &mut self, fn_name: &'static str ) -> u32{
-    let Some(addr) = self.entry_points.get(fn_name).map(|x| *x) else{ panic!("Cannot find function") };
+    let Some(addr) = self.entry_points.get(fn_name).map(|x| *x) else{ panic!("Cannot find function {}", fn_name) };
     
     self.program_counter = addr;
     self.interpret()
@@ -73,107 +81,115 @@ impl UdonVM{
     let mut result = 0;
 
     loop {
-      if self.program_counter >= self.processed_bytes.len(){ return result; }
-      let opcode = OpCode::try_from(self.processed_bytes[self.program_counter]).unwrap();
+      if self.step(&mut result){ return result; }
+    }
+  }
 
-      if self.debug{
-        println!("Stack: {:?}", self.stack);
-        println!("Heap: {:?}", self.heap.get_values());
+  pub fn step( &mut self, result: &mut u32 ) -> bool{
+    if self.program_counter >= self.processed_bytes.len(){ return true; }
+    let opcode = OpCode::try_from(self.processed_bytes[self.program_counter]).unwrap();
 
-        print!("{:?} ", opcode);
-      }
+    if self.debug{
+      print!("{:?} ", opcode);
+    }
 
-      match opcode{
-        OpCode::Nop => self.program_counter += 1,
+    match opcode{
+      OpCode::Nop => self.program_counter += 1,
 
-        OpCode::Push => {
-          if self.debug{ print!("{}", self.processed_bytes[self.program_counter + 1]); }
+      OpCode::Push => {
+        if self.debug{ print!("{}", self.processed_bytes[self.program_counter + 1]); }
 
-          self.stack.push_back(self.processed_bytes[self.program_counter + 1]);
-          self.program_counter += 2;
-        },
+        self.stack.push_back(self.processed_bytes[self.program_counter + 1]);
+        self.program_counter += 2;
+      },
 
-        OpCode::Pop => {
-          result = self.stack.pop_back().unwrap();
-          self.program_counter += 1;
+      OpCode::Pop => {
+        *result = self.stack.pop_back().unwrap();
+        self.program_counter += 1;
 
-          if self.debug{ print!("{}", result); }
-        },
+        if self.debug{ print!("{}", result); }
+      },
 
-        OpCode::JumpIfFalse => {
-          let heap_addr = self.stack.pop_back().unwrap();
-          let heap_val = self.heap.try_get_variable::<bool>(heap_addr).unwrap();
+      OpCode::JumpIfFalse => {
+        let heap_addr = self.stack.pop_back().unwrap();
+        let heap_val = self.heap.try_get_variable::<bool>(heap_addr).unwrap();
 
-          if !heap_val{
-            let target_address = self.processed_bytes[self.program_counter + 1];
-            if self.debug{ print!("{}", target_address / 4); }
-            // TODO: Check target address.
-            self.program_counter = (target_address / 4) as usize;
-          }
-
-          self.program_counter += 2;
-        },
-
-        OpCode::Jump => {
+        if !heap_val{
           let target_address = self.processed_bytes[self.program_counter + 1];
           if self.debug{ print!("{}", target_address / 4); }
           // TODO: Check target address.
           self.program_counter = (target_address / 4) as usize;
-        },
-
-        OpCode::Extern => {
-          let address = self.processed_bytes[self.program_counter + 1];
-          let call = self.heap.try_get_variable::<String>(address).unwrap();
-          if self.debug{ print!("{}\n", call); }
-
-          let Some(callable) = self.extern_callables.get_mut(&call) else{ panic!("{} EXTERN Callable not found.", call) };
-          let mut args_addresses = vec![];
-          
-          for _ in 0..callable.arg_count{ args_addresses.push(self.stack.pop_back().unwrap()); }
-
-          let mut args = vec![Value::Null; callable.arg_count];
-
-          for i in 0..args_addresses.len(){
-            let arg = self.heap.get_variable(args_addresses[i]);
-            if self.debug{ print!(" {:?} ({})", arg, args_addresses[i]); }
-
-            args[i] = arg;
-          }
-
-          let return_val = (callable.call)(args);
-          if return_val != Value::Null{
-            let return_address = *args_addresses.first().unwrap();
-            // dbg!(return_address, return_val);
-            self.heap.set_variable(return_address, return_val);
-          }
-
+        } else{
           self.program_counter += 2;
-        },
-
-        OpCode::Annotation => {
-          self.program_counter += 2;
-        },
-
-        OpCode::JumpIndirect => {
-          let target_address = self.heap.try_get_variable::<u32>(self.processed_bytes[self.program_counter + 1]).unwrap();
-          if self.debug{ print!("{}", target_address / 4); }
-          // TODO: Check target address.
-          self.program_counter = (target_address / 4) as usize;
-        },
-
-        OpCode::Copy => {
-          let dst = self.stack.pop_back().unwrap();
-          let src = self.stack.pop_back().unwrap();
-
-          if self.debug{ print!("{} {}", src, dst); }
-
-          self.heap.copy_variable(src, dst);
-          self.program_counter += 1;
         }
-      }
+      },
 
-      if self.debug { println!(""); }
+      OpCode::Jump => {
+        let target_address = self.processed_bytes[self.program_counter + 1];
+        if self.debug{ print!("{}", target_address / 4); }
+        // TODO: Check target address.
+        self.program_counter = (target_address / 4) as usize;
+      },
+
+      OpCode::Extern => {
+        let address = self.processed_bytes[self.program_counter + 1];
+        let call = self.heap.try_get_variable::<String>(address).unwrap();
+        if self.debug{ print!("{}\n", call); }
+
+        let Some(callable) = self.extern_callables.get_mut(&call) else{ panic!("{} EXTERN Callable not found.", call) };
+        let mut args_addresses = vec![];
+        
+        for _ in 0..callable.arg_count{ args_addresses.push(self.stack.pop_back().unwrap()); }
+
+        let mut args = vec![Value::Null; callable.arg_count];
+
+        for i in 0..args_addresses.len(){
+          let arg = self.heap.get_variable(args_addresses[i]);
+          if self.debug{ print!(" {:?} ({})", arg, args_addresses[i]); }
+
+          args[i] = arg;
+        }
+
+        let return_val = (callable.call)(args);
+        if return_val != Value::Null{
+          let return_address = *args_addresses.first().unwrap();
+          // dbg!(return_address, return_val);
+          self.heap.set_variable(return_address, return_val);
+        }
+
+        self.program_counter += 2;
+      },
+
+      OpCode::Annotation => {
+        self.program_counter += 2;
+      },
+
+      OpCode::JumpIndirect => {
+        let target_address = self.heap.try_get_variable::<u32>(self.processed_bytes[self.program_counter + 1]).unwrap();
+        if self.debug{ print!("{}", target_address / 4); }
+        // TODO: Check target address.
+        self.program_counter = (target_address / 4) as usize;
+      },
+
+      OpCode::Copy => {
+        let dst = self.stack.pop_back().unwrap();
+        let src = self.stack.pop_back().unwrap();
+
+        if self.debug{ print!("{} {}", src, dst); }
+
+        self.heap.copy_variable(src, dst);
+        self.program_counter += 1;
+      }
     }
+
+    if self.debug { 
+      println!(""); 
+
+      println!("Stack: {:?}", self.stack);
+      println!("Heap: {:?}", self.heap.get_values());
+    }
+
+    false
   }
 
   pub fn debug( &mut self ){ self.debug = true; }

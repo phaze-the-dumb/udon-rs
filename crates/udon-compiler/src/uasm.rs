@@ -19,7 +19,7 @@ pub fn write_uasm( program: &UdonProgram, path: impl AsRef<Path> ){
     rand::rng().fill(&mut chars);
 
     let name = format!("g_{}", hex::encode(chars));
-    writeln!(&file, "{}: %{}, {}", name, type_, var.print()).unwrap();
+    writeln!(&file, "_0x{:x}: %{}, {}", i, type_, var.print()).unwrap();
   }
   writeln!(&file, ".data_end").unwrap();
 

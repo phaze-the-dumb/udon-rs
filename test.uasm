@@ -1,26 +1,59 @@
 .data_start
-g_1f5650f2c2049882a436325d: %SystemSingle, 0.1
-g_5a086cb80ce5a20fac210130: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
-g_4a7be0288cab9e6062a9a385: %SystemSingle, 1
-g_ff28b396f6fed386d0c562fd: %SystemObject, null
-g_20ec4f4ccfeba3bc7755e184: %SystemString, "SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle"
-g_ad22ac7e2a880d15cf311aab: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
-g_4288b3cb6b6dd7dd687db96c: %SystemObject, null
+_0x0: %SystemSingle, 0.1
+_0x1: %SystemObject, null
+_0x2: %SystemInt32, 0
+_0x3: %SystemObject, null
+_0x4: %SystemInt32, 5
+_0x5: %SystemInt32, 5
+_0x6: %SystemObject, null
+_0x7: %SystemString, "SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBool"
+_0x8: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+_0x9: %SystemSingle, 1
+_0xa: %SystemObject, null
+_0xb: %SystemString, "SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle"
+_0xc: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+_0xd: %SystemInt32, 1
+_0xe: %SystemObject, null
+_0xf: %SystemString, "SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32"
+_0x10: %SystemObject, null
 .data_end
 .code_start
 .export _start
 _start:
   PUSH, 0x0
-  EXTERN, 0x1
-  PUSH, 0x0
-  PUSH, 0x2
   PUSH, 0x3
-  EXTERN, 0x4
-  PUSH, 0x3
-  PUSH, 0x0
   COPY
-  PUSH, 0x0
-  EXTERN, 0x5
+  PUSH, 0x3
+  PUSH, 0x1
+  COPY
+  JUMP, 0x30
+  PUSH, 0x2
+  PUSH, 0x5
   PUSH, 0x6
+  EXTERN, 0x7
+  PUSH, 0x6
+  JUMP_IF_FALSE, 0x100
+  JUMP, 0x68
+  PUSH, 0x1
+  EXTERN, 0x8
+  PUSH, 0x1
+  PUSH, 0x9
+  PUSH, 0xA
+  EXTERN, 0xB
+  PUSH, 0xA
+  PUSH, 0x1
+  COPY
+  PUSH, 0x1
+  EXTERN, 0xC
+  JUMP, 0xC4
+  PUSH, 0x2
+  PUSH, 0xD
+  PUSH, 0xE
+  EXTERN, 0xF
+  PUSH, 0xE
+  PUSH, 0x2
+  COPY
+  JUMP, 0x30
+  PUSH, 0x10
   JUMP, 0x7FFFFFFF
 .code_end

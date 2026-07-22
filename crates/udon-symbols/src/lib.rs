@@ -27,6 +27,13 @@ pub fn SystemInt32__op_LessThan__SystemInt32_SystemInt32__SystemBool(values: Vec
 
  Value::from(op1.lt(&op2))
 }
+pub fn SystemInt32__op_Equality__SystemInt32_SystemInt32__SystemBool(values: Vec<Value>)-> Value {
+  let op1 = <i32 as CsValueExt>::try_from(values[1].clone()).unwrap();
+  let op2 = <i32 as CsValueExt>::try_from(values[2].clone()).unwrap();
+  drop(values);
+
+ Value::from(op1.eq(&op2))
+}
 
 pub fn SystemDouble__op_Addition__SystemDouble_SystemDouble__SystemDouble(values: Vec<Value>)-> Value {
   let val1 = <f64 as CsValueExt>::try_from(values[1].clone()).unwrap();
@@ -186,6 +193,7 @@ pub fn all() -> HashMap<String, ( Box<dyn FnMut(Vec<Value>) -> Value + 'static>,
   map.insert("SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle".to_owned(), ( Box::new(SystemSingle__op_Addition__SystemSingle_SystemSingle__SystemSingle), 3 ));
   map.insert("SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32".to_owned(), ( Box::new(SystemInt32__op_Addition__SystemInt32_SystemInt32__SystemInt32), 3 ));
   map.insert("SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBool".to_owned(), ( Box::new(SystemInt32__op_LessThan__SystemInt32_SystemInt32__SystemBool), 3 ));
+  map.insert("SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBool".to_owned(), ( Box::new(SystemInt32__op_Equality__SystemInt32_SystemInt32__SystemBool), 3 ));
   map.insert("SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble".to_owned(), ( Box::new(SystemDouble__op_Addition__SystemDouble_SystemDouble__SystemDouble), 3 ));
   map.insert("UnityEngineMathf.__Abs__SystemSingle__SystemSingle".to_owned(), ( Box::new(UnityEngineMathf__Abs__SystemSingle__SystemSingle), 2 ));
   map.insert("UnityEngineMathf.__Approximately__SystemSingle_SystemSingle__SystemBool".to_owned(), ( Box::new(UnityEngineMathf__Approximately__SystemSingle_SystemSingle__SystemBool), 3 ));

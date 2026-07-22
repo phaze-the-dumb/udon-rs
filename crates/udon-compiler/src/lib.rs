@@ -5,7 +5,7 @@ use udon::UdonProgram;
 use udon_symbols::Value;
 use udon_vm::OpCode;
 
-use crate::{byte_code_compiler::{ByteCodeCompiler, ByteCodeFunction}, compile_time_heap::CompileTimeHeap, value_ext::LLVMValueExt};
+use crate::{byte_code_compiler::{ByteCodeBlock, ByteCodeCompiler}, compile_time_heap::CompileTimeHeap, value_ext::LLVMValueExt};
 
 mod value_ext;
 mod llvm;
@@ -33,21 +33,29 @@ pub fn compile( path: &'static str ) -> UdonProgram{
     let name = rustc_demangle::demangle(&cname).to_string();
     println!("{} 0x{:x}", &name, func.as_value_ref() as u64);
 
-    let mut udon_func = udon_bytes.define_fn(cname);
+    let mut udon_func = udon_bytes.define_fn(cname.clone());
+
+    let mut udon_arg_block = udon_func.define_block(0);
 
     for arg in func.get_params(){
       let name = arg.get_name().to_str().unwrap();
       let type_ = arg.get_type().print_to_string();
       let type_ = type_.to_str().unwrap();
 
-      udon_func.inst_opcode(OpCode::Push);
-      udon_func.inst_value(udon_heap.get_or_create_null_heap_addr(arg.as_value_ref() as u64) as u32);
+      udon_arg_block.inst_opcode(OpCode::Push);
+      udon_arg_block.inst_value(udon_heap.get_or_create_null_heap_addr(arg.as_value_ref() as u64) as u32);
 
-      udon_func.inst_opcode(OpCode::Copy);
+      udon_arg_block.inst_opcode(OpCode::Copy);
     }
+
+    udon_arg_block.build(&mut udon_func);
 
     let blocks = func.get_basic_blocks();
     for block in blocks{
+      let block_address = block.as_mut_ptr() as u64;
+      println!("Start block 0x{:x}", &block_address);
+      let mut udon_block = udon_func.define_block(block_address);
+
       let instructions = block.get_instructions();
       for i in instructions{
         let opcode = i.get_opcode();
@@ -84,7 +92,7 @@ pub fn compile( path: &'static str ) -> UdonProgram{
               let src_addr = udon_heap.get_or_create_null_heap_addr(value.as_value_ref() as u64);
               let dst_addr = udon_heap.get_heap_addr(ptr.as_value_ref() as u64);
 
-              udon_func.inst_copy(src_addr, dst_addr);
+              udon_block.inst_copy(src_addr, dst_addr);
             }
           },
           InstructionOpcode::Call => {
@@ -98,10 +106,10 @@ pub fn compile( path: &'static str ) -> UdonProgram{
             if name.starts_with("EXTERN:"){
               // External function
               let name = &name[7..];
-              call_extern(name, arg_count, address, ops, &mut udon_heap, &mut udon_func);
+              call_extern(name, arg_count, address, ops, &mut udon_heap, &mut udon_block);
             } else {
               // Internal function
-              call_intern(name, arg_count, address, ops, &mut udon_heap, &mut udon_func);
+              call_intern(name, arg_count, address, ops, &mut udon_heap, &mut udon_block);
             }
           },
           InstructionOpcode::Load => {
@@ -116,7 +124,29 @@ pub fn compile( path: &'static str ) -> UdonProgram{
             };
           },
           InstructionOpcode::Br => {
-            panic!("")
+            match ops.len(){
+              1 => {
+                // Unconditional, just jump straight to block
+                udon_block.inst_opcode(OpCode::Jump);
+                udon_block.inst_block_llvm_addr(ops[0].block().unwrap().as_mut_ptr() as u64);
+              },
+              3 => {
+                // Conditional
+                let bool_addr = get_heap_addr_from_value_enum(ops[0].value().unwrap(), &mut udon_heap);
+
+                udon_block.inst_opcode(OpCode::Push);
+                udon_block.inst_value(bool_addr as u32);
+
+                udon_block.inst_opcode(OpCode::JumpIfFalse);
+                udon_block.inst_block_llvm_addr(ops[2].block().unwrap().as_mut_ptr() as u64);
+
+                udon_block.inst_opcode(OpCode::Jump);
+                udon_block.inst_block_llvm_addr(ops[1].block().unwrap().as_mut_ptr() as u64);
+              },
+              _ => {
+                panic!("")
+              }
+            }
           },
           InstructionOpcode::ICmp => {
             let BasicTypeEnum::IntType(int) = ops[0].value().unwrap().get_type() else { panic!("Non int passed to ICmp, {:?}", ops[0])};
@@ -158,7 +188,7 @@ pub fn compile( path: &'static str ) -> UdonProgram{
               address, 
               ops,
               &mut udon_heap, 
-              &mut udon_func
+              &mut udon_block
             );
           },
           InstructionOpcode::Add => {
@@ -176,7 +206,7 @@ pub fn compile( path: &'static str ) -> UdonProgram{
               address, 
               ops, 
               &mut udon_heap, 
-              &mut udon_func
+              &mut udon_block
             );
           },
           InstructionOpcode::FAdd => {
@@ -193,31 +223,33 @@ pub fn compile( path: &'static str ) -> UdonProgram{
               address, 
               ops, 
               &mut udon_heap, 
-              &mut udon_func
+              &mut udon_block
             );
           },
           InstructionOpcode::Return => {
             let heap_addr = if ops.len() != 0{
               // Internal function return
-              0
+              udon_heap.push_llvm_value(address, ops[0].value().unwrap().try_into_value().unwrap())
             } else{
               // Void function
               udon_heap.push_llvm_value(address, Value::Null)
             };
 
-            udon_func.inst_opcode(OpCode::Push);
-            udon_func.inst_value(heap_addr as u32);
+            udon_block.inst_opcode(OpCode::Push);
+            udon_block.inst_value(heap_addr as u32);
           },
           _ => {}
         }
       }
+
+      udon_block.build(&mut udon_func);
     }
 
-    udon_func.build();
+    udon_func.build(&mut udon_bytes);
   }
 
-  dbg!(&udon_bytes);
-  dbg!(&udon_heap);
+  println!("{:?}", &udon_bytes);
+  println!("{:?}", &udon_heap);
 
   let compiled_bytes = udon_bytes.compile();
 
@@ -236,17 +268,17 @@ fn call_intern(
   address: u64,
   ops: Vec<Operand<'_>>,
   udon_heap: &mut CompileTimeHeap,
-  udon_func: &mut ByteCodeFunction
+  udon_block: &mut ByteCodeBlock
 ){
-  call_setup_args(arg_count, ops, udon_heap, udon_func);
-  udon_func.call_internal(func_name.to_owned());
+  call_setup_args(arg_count, ops, udon_heap, udon_block);
+  udon_block.call_internal(func_name.to_owned());
 
   let dst_addr = udon_heap.get_or_create_null_heap_addr(address);
 
-  udon_func.inst_opcode(OpCode::Push);
-  udon_func.inst_value(dst_addr as u32);
+  udon_block.inst_opcode(OpCode::Push);
+  udon_block.inst_value(dst_addr as u32);
 
-  udon_func.inst_opcode(OpCode::Copy);
+  udon_block.inst_opcode(OpCode::Copy);
 }
 
 fn call_extern( 
@@ -255,35 +287,35 @@ fn call_extern(
   address: u64,
   ops: Vec<Operand<'_>>,
   udon_heap: &mut CompileTimeHeap,
-  udon_func: &mut ByteCodeFunction
+  udon_block: &mut ByteCodeBlock
 ){
-  call_setup_args(arg_count, ops, udon_heap, udon_func);
+  call_setup_args(arg_count, ops, udon_heap, udon_block);
 
   if !func_name.ends_with("Void"){
     let heap_addr = udon_heap.push_llvm_value(address, Value::Null);
 
-    udon_func.inst_opcode(OpCode::Push);
-    udon_func.inst_value(heap_addr as u32);
+    udon_block.inst_opcode(OpCode::Push);
+    udon_block.inst_value(heap_addr as u32);
   }
 
   let heap_addr = udon_heap.push_value(Value::String(func_name.to_owned()));
 
-  udon_func.inst_opcode(OpCode::Extern);
-  udon_func.inst_value(heap_addr as u32);
+  udon_block.inst_opcode(OpCode::Extern);
+  udon_block.inst_value(heap_addr as u32);
 }
 
 fn call_setup_args(
   arg_count: usize,
   ops: Vec<Operand<'_>>,
   udon_heap: &mut CompileTimeHeap,
-  udon_func: &mut ByteCodeFunction
+  udon_block: &mut ByteCodeBlock
 ){
   for i in 0..arg_count{
     let arg = ops[i].value().unwrap(); 
     let heap_addr = get_heap_addr_from_value_enum(arg, udon_heap);
   
-    udon_func.inst_opcode(OpCode::Push);
-    udon_func.inst_value(heap_addr as u32);
+    udon_block.inst_opcode(OpCode::Push);
+    udon_block.inst_value(heap_addr as u32);
   }
 }
 
