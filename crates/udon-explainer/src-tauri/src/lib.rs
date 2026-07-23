@@ -12,6 +12,7 @@ enum UdonVMCommand{
 
 #[tauri::command]
 fn get_extern_arg_length( extern_name: String, call_map: State<HashMap<String, usize>> ) -> usize{
+  // dbg!(&extern_name);
   *call_map.get(&extern_name).unwrap()
 }
 

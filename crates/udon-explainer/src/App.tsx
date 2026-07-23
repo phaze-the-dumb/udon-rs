@@ -31,6 +31,8 @@ let App = () => {
   let instrToHeapAddrMap: any = {};
   let heapMap: any = {};
 
+  let scrollSnap = true;
+
   let explainOpCode = async () => {
     let op = opcode[bytecode[pc()]];
 
@@ -67,7 +69,7 @@ let App = () => {
       let jump_to_op = opcode[bytecode[jump_to_op_index]];
 
       explainContainer.appendChild(<div>Jumps to:</div> as Node);
-      explainContainer.appendChild(<div class="p-2 hover:bg-gray-400 flex w-[15vw] select-none executing-next" onClick={() => instrMap[jump_to_op_index].scrollIntoView()}>
+      explainContainer.appendChild(<div class="p-2 hover:bg-gray-400 flex w-[15vw] select-none executing-next" onClick={() => { if(scrollSnap)instrMap[jump_to_op_index].scrollIntoView() }}>
         <div>{ jump_to_op }</div>
         <Show when={jump_to_op !== "Nop" && jump_to_op !== "Pop" && jump_to_op !== "Copy"}>
           <div class="ml-2 px-2 bg-gray-300 rounded-[5px]">0x{ bytecode[jump_to_op_index + 1].toString(16) }</div>
@@ -81,10 +83,12 @@ let App = () => {
       let arg_num: number = await invoke('get_extern_arg_length', { externName })
       let args = [];
 
-      for (let i = 0; i < arg_num - 1; i++)args.push(heap[stack[i]]);
-
       let returnAddr = null;
       if(!externName.endsWith("Void"))returnAddr = stack[arg_num - 1];
+
+      for (let i = arg_num - ( returnAddr === null ? 1 : 2 ); i >= 0; i--)args.push(heap[stack[i]]);
+
+      
       console.log(returnAddr, arg_num, stack)
 
       explainContainer.appendChild(<div>Calls the external C# function <span class="px-2 bg-gray-400 rounded-[5px] inline-block">{externName}</span></div> as Node);
@@ -106,7 +110,7 @@ let App = () => {
       explainContainer.appendChild(<br /> as Node);
 
       explainContainer.appendChild(<div>If <span class="px-2 bg-gray-400 rounded-[5px] inline-block">0x{cond_value.toString(16)}</span> is false jump to:</div> as Node);
-      explainContainer.appendChild(<div class="p-2 hover:bg-gray-400 flex w-[15vw] select-none executing-next" onClick={() => instrMap[jump_to_op_index1].scrollIntoView()}>
+      explainContainer.appendChild(<div class="p-2 hover:bg-gray-400 flex w-[15vw] select-none executing-next" onClick={() => { if(scrollSnap)instrMap[jump_to_op_index1].scrollIntoView() }}>
         <div>{ jump_to_op1 }</div>
         <Show when={jump_to_op1 !== "Nop" && jump_to_op1 !== "Pop" && jump_to_op1 !== "Copy"}>
           <div class="ml-2 px-2 bg-gray-300 rounded-[5px]">0x{ bytecode[jump_to_op_index1 + 1].toString(16) }</div>
@@ -134,19 +138,19 @@ let App = () => {
 
     let div = instrMap[ev.payload];
     div.classList.add("executing");
-    div.scrollIntoView();
+    if(scrollSnap)div.scrollIntoView();
 
     let div1 = heapMap[instrToHeapAddrMap[ev.payload]];
     if(div1){
       div1.classList.add("executing");
-      div1.scrollIntoView();
+      if(scrollSnap)div1.scrollIntoView();
     }
 
     if(bytecode[pc()] === 9){
       // If it's a copy instruction
       heapMap[stack[0]].classList.add("executing");
       heapMap[stack[1]].classList.add("executing");
-      heapMap[stack[0]].scrollIntoView();
+      if(scrollSnap)heapMap[stack[0]].scrollIntoView();
     }
 
     if(bytecode[pc()] === 5){
@@ -159,7 +163,7 @@ let App = () => {
       instrMap[bytecode[pc() + 1] / 4].classList.add("executing-next");
 
       heapMap[stack[0]].classList.add("executing");
-      heapMap[stack[0]].scrollIntoView();
+      if(scrollSnap)heapMap[stack[0]].scrollIntoView();
     }
   });
 
@@ -213,10 +217,11 @@ let App = () => {
         }}
         onClick={() => {
           if(heapValue !== null){
-            heapMap[heapValue].scrollIntoView();
+            if(scrollSnap)heapMap[heapValue].scrollIntoView();
           } else if(jumpValue !== null){
             jumpWaitFadeout = true;
-            instrMap[jumpValue].scrollIntoView();
+            console.log(jumpValue);
+            if(scrollSnap)instrMap[jumpValue].scrollIntoView();
           }
         }}
         onMouseLeave={() => {
@@ -268,6 +273,13 @@ let App = () => {
     explainOpCode();
   });
 
+  let autoStep = () => {
+    // scrollSnap = false;
+    setInterval(() => {
+      invoke('step');
+    }, 100);
+  }
+
   window.addEventListener('load', () => {
     invoke('compile')
   })
@@ -287,6 +299,13 @@ let App = () => {
           onClick={() => invoke('step')}
         >
           Step
+        </div>
+
+        <div 
+          class="ml-2 px-10 py-2 bg-gray-500 inline-block rounded-[10px] select-none" 
+          onClick={() => autoStep()}
+        >
+          Auto Step
         </div>
 
         <div class="ml-2 inline-block">Program Counter: { pc() }</div>

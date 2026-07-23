@@ -4,6 +4,10 @@ A rough LLVM-IR to Udon bytecode compiler. Very WIP.
 
 Codebase also needs a major cleanup
 
+Notes:
+
+- Unsigned ints in c++ are broken.
+
 Basic Todo:
 
 - [X] Basic primitive types
@@ -13,18 +17,18 @@ Basic Todo:
   - [ ] Recursion (oh god)
 - [X] Integer comparison
 - [ ] Float comparison (Some is implemented)
-- [ ] Integer Maths
+- [X] Integer Maths
   - [X] Add
-  - [ ] Sub
-  - [ ] Mul
-  - [ ] Div
-  - [ ] Rem
-- [ ] Float Maths
+  - [X] Sub
+  - [X] Mul
+  - [X] Div
+  - [X] Rem
+- [X] Float Maths
   - [X] Add
-  - [ ] Sub
-  - [ ] Mul
-  - [ ] Div
-  - [ ] Rem
+  - [X] Sub
+  - [X] Mul
+  - [X] Div
+  - [X] Rem
 - [ ] Bitwise
   - [ ] Left / Right Shifts
   - [ ] And

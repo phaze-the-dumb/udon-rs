@@ -17,6 +17,7 @@ impl LLVMValueExt for BasicValueEnum<'_>{
       BasicValueEnum::ArrayValue(val) => { 
         if val.is_const_string(){
           let string = val.as_const_string().unwrap();
+          let string = &string[..string.len() - 1];
 
           if let Ok(string) = str::from_utf8(string){
             Value::String(string.to_owned())
@@ -67,7 +68,7 @@ impl LLVMValueExt for BasicValueEnum<'_>{
           _ => { panic!("WHAT IS THAT float SIZE???") }
         }
       },
-      BasicValueEnum::PointerValue(_) => Value::Null, // not really sure how to handle pointers
+      BasicValueEnum::PointerValue(_) => bail!("Cannot handle pointers"), // not really sure how to handle pointers
       _ => { panic!("Unknown value") }
     })
   }

@@ -6,6 +6,8 @@ const PATH: &'static str = "symbols";
 // I would like to find a way to pull this down from unity's 
 // scripting docs and make it actually generate it automatically
 
+// TODO: Parse emojis
+
 fn main(){
   let files = scan_dir(PATH);
   let file = File::create("src/lib.rs").unwrap();
@@ -232,7 +234,9 @@ fn get_cs_type_from_rust_type( rust: &str ) -> String{
     "u32" => { "SystemUInt32" },
     "u64" => { "SystemUInt64" },
 
-    "bool" => { "SystemBool" },
+    "bool" => { "SystemBoolean" },
+
+    "String" => { "SystemString" },
 
     "Any" => { "SystemObject" },
     "" => { "SystemVoid" }

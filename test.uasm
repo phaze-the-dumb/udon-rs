@@ -1,35 +1,778 @@
 .data_start
-_0x0: %SystemSingle, 0.1
-_0x1: %SystemSingle, 5
-_0x2: %SystemObject, null
-_0x3: %SystemString, "SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBool"
-_0x4: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
-_0x5: %SystemSingle, 1
-_0x6: %SystemObject, null
-_0x7: %SystemString, "SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle"
-_0x8: %SystemObject, null
+_0x0: %SystemString, "- Add"
+_0x1: %SystemString, "- Sub"
+_0x2: %SystemString, "- Mul"
+_0x3: %SystemString, "- SDiv"
+_0x4: %SystemString, "- SRem"
+_0x5: %SystemString, "- FAdd"
+_0x6: %SystemString, "- FSub"
+_0x7: %SystemString, "- FMul"
+_0x8: %SystemString, "- FDiv"
+_0x9: %SystemString, "SUCCESS "
+_0xa: %SystemInt32, 2
+_0xb: %SystemSingle, 1.5
+_0xc: %SystemObject, null
+_0xd: %SystemInt32, 2
+_0xe: %SystemObject, null
+_0xf: %SystemString, "SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32"
+_0x10: %SystemInt32, 4
+_0x11: %SystemObject, null
+_0x12: %SystemObject, null
+_0x13: %SystemInt32, 4
+_0x14: %SystemObject, null
+_0x15: %SystemString, "SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32"
+_0x16: %SystemInt32, -2
+_0x17: %SystemObject, null
+_0x18: %SystemObject, null
+_0x19: %SystemInt32, 5
+_0x1a: %SystemObject, null
+_0x1b: %SystemString, "SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32"
+_0x1c: %SystemInt32, 10
+_0x1d: %SystemObject, null
+_0x1e: %SystemObject, null
+_0x1f: %SystemInt32, 20
+_0x20: %SystemObject, null
+_0x21: %SystemString, "SystemInt32.__op_Division__SystemInt32_SystemInt32__SystemInt32"
+_0x22: %SystemInt32, 10
+_0x23: %SystemObject, null
+_0x24: %SystemObject, null
+_0x25: %SystemInt32, 11
+_0x26: %SystemObject, null
+_0x27: %SystemString, "SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32"
+_0x28: %SystemInt32, 1
+_0x29: %SystemObject, null
+_0x2a: %SystemObject, null
+_0x2b: %SystemSingle, 1
+_0x2c: %SystemObject, null
+_0x2d: %SystemString, "SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle"
+_0x2e: %SystemSingle, 2.5
+_0x2f: %SystemObject, null
+_0x30: %SystemObject, null
+_0x31: %SystemSingle, 0.5
+_0x32: %SystemObject, null
+_0x33: %SystemString, "SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle"
+_0x34: %SystemSingle, 1
+_0x35: %SystemObject, null
+_0x36: %SystemObject, null
+_0x37: %SystemSingle, 10
+_0x38: %SystemObject, null
+_0x39: %SystemString, "SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle"
+_0x3a: %SystemSingle, 15
+_0x3b: %SystemObject, null
+_0x3c: %SystemObject, null
+_0x3d: %SystemSingle, 15
+_0x3e: %SystemObject, null
+_0x3f: %SystemString, "SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle"
+_0x40: %SystemSingle, 10
+_0x41: %SystemObject, null
+_0x42: %SystemObject, null
+_0x43: %SystemObject, null
+_0x44: %SystemObject, null
+_0x45: %SystemObject, null
+_0x46: %SystemObject, null
+_0x47: %SystemObject, null
+_0x48: %SystemObject, null
+_0x49: %SystemObject, null
+_0x4a: %SystemObject, null
+_0x4b: %SystemObject, null
+_0x4c: %SystemString, "SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean"
+_0x4d: %SystemObject, null
+_0x4e: %SystemObject, null
+_0x4f: %SystemString, "SystemString.__op_Addition__SystemString_SystemString__SystemString"
+_0x50: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+_0x51: %SystemObject, null
+_0x52: %SystemObject, null
+_0x53: %SystemString, "SystemString.__op_Addition__SystemString_SystemString__SystemString"
+_0x54: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+_0x55: %SystemObject, null
+_0x56: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+_0x57: %SystemObject, null
+_0x58: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+_0x59: %SystemObject, null
+_0x5a: %SystemObject, null
+_0x5b: %SystemObject, null
+_0x5c: %SystemObject, null
+_0x5d: %SystemObject, null
+_0x5e: %SystemObject, null
+_0x5f: %SystemObject, null
+_0x60: %SystemObject, null
+_0x61: %SystemObject, null
+_0x62: %SystemObject, null
+_0x63: %SystemString, "SystemSingle.__op_Equality__SystemSingle_SystemSingle__SystemBoolean"
+_0x64: %SystemObject, null
+_0x65: %SystemObject, null
+_0x66: %SystemString, "SystemString.__op_Addition__SystemString_SystemString__SystemString"
+_0x67: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+_0x68: %SystemObject, null
+_0x69: %SystemObject, null
+_0x6a: %SystemString, "SystemString.__op_Addition__SystemString_SystemString__SystemString"
+_0x6b: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+_0x6c: %SystemObject, null
+_0x6d: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+_0x6e: %SystemObject, null
+_0x6f: %SystemString, "UnityEngineDebug.__Log__SystemObject__SystemVoid"
+_0x70: %SystemObject, null
 .data_end
 .code_start
 .export _start
 _start:
-  JUMP, 0x8
-  PUSH, 0x0
-  PUSH, 0x1
-  PUSH, 0x2
-  EXTERN, 0x3
-  PUSH, 0x2
-  JUMP_IF_FALSE, 0x40
-  JUMP, 0x8C
-  PUSH, 0x0
-  EXTERN, 0x4
-  PUSH, 0x0
-  PUSH, 0x5
-  PUSH, 0x6
-  EXTERN, 0x7
-  PUSH, 0x6
-  PUSH, 0x0
+  PUSH, 0xA
+  PUSH, 0xC
   COPY
-  JUMP, 0x8
+  PUSH, 0xC
+  PUSH, 0xD
+  PUSH, 0xE
+  EXTERN, 0xF
+  PUSH, 0x10
+  PUSH, 0xE
+  PUSH, 0x0
+  NOP
+  PUSH, 0x43
+  COPY
+  PUSH, 0x44
+  COPY
+  PUSH, 0x45
+  COPY
+  PUSH, 0x43
+  PUSH, 0x46
+  COPY
+  PUSH, 0x44
+  PUSH, 0x47
+  COPY
+  PUSH, 0x45
+  PUSH, 0x48
+  COPY
+  PUSH, 0x47
+  PUSH, 0x49
+  COPY
+  PUSH, 0x48
+  PUSH, 0x4A
+  COPY
+  PUSH, 0x49
+  PUSH, 0x4A
+  PUSH, 0x4B
+  EXTERN, 0x4C
+  PUSH, 0x4B
+  JUMP_IF_FALSE, 0x15C
+  JUMP, 0x110
+  PUSH, 0x46
+  PUSH, 0x4D
+  COPY
+  PUSH, 0x9
+  PUSH, 0x4D
+  PUSH, 0x4E
+  EXTERN, 0x4F
+  PUSH, 0x4E
+  EXTERN, 0x50
+  JUMP, 0x1F0
+  PUSH, 0x46
+  PUSH, 0x51
+  COPY
+  PUSH, 0x9
+  PUSH, 0x51
+  PUSH, 0x52
+  EXTERN, 0x53
+  PUSH, 0x52
+  EXTERN, 0x54
+  PUSH, 0x47
+  PUSH, 0x55
+  COPY
+  PUSH, 0x55
+  EXTERN, 0x56
+  PUSH, 0x48
+  PUSH, 0x57
+  COPY
+  PUSH, 0x57
+  EXTERN, 0x58
+  JUMP, 0x1F0
+  PUSH, 0x59
+  NOP
+  PUSH, 0x11
+  COPY
+  PUSH, 0xA
+  PUSH, 0x12
+  COPY
+  PUSH, 0x12
+  PUSH, 0x13
+  PUSH, 0x14
+  EXTERN, 0x15
+  PUSH, 0x16
+  PUSH, 0x14
+  PUSH, 0x1
+  NOP
+  PUSH, 0x43
+  COPY
+  PUSH, 0x44
+  COPY
+  PUSH, 0x45
+  COPY
+  PUSH, 0x43
+  PUSH, 0x46
+  COPY
+  PUSH, 0x44
+  PUSH, 0x47
+  COPY
+  PUSH, 0x45
+  PUSH, 0x48
+  COPY
+  PUSH, 0x47
+  PUSH, 0x49
+  COPY
+  PUSH, 0x48
+  PUSH, 0x4A
+  COPY
+  PUSH, 0x49
+  PUSH, 0x4A
+  PUSH, 0x4B
+  EXTERN, 0x4C
+  PUSH, 0x4B
+  JUMP_IF_FALSE, 0x364
+  JUMP, 0x318
+  PUSH, 0x46
+  PUSH, 0x4D
+  COPY
+  PUSH, 0x9
+  PUSH, 0x4D
+  PUSH, 0x4E
+  EXTERN, 0x4F
+  PUSH, 0x4E
+  EXTERN, 0x50
+  JUMP, 0x3F8
+  PUSH, 0x46
+  PUSH, 0x51
+  COPY
+  PUSH, 0x9
+  PUSH, 0x51
+  PUSH, 0x52
+  EXTERN, 0x53
+  PUSH, 0x52
+  EXTERN, 0x54
+  PUSH, 0x47
+  PUSH, 0x55
+  COPY
+  PUSH, 0x55
+  EXTERN, 0x56
+  PUSH, 0x48
+  PUSH, 0x57
+  COPY
+  PUSH, 0x57
+  EXTERN, 0x58
+  JUMP, 0x3F8
+  PUSH, 0x59
+  NOP
+  PUSH, 0x17
+  COPY
+  PUSH, 0xA
+  PUSH, 0x18
+  COPY
+  PUSH, 0x18
+  PUSH, 0x19
+  PUSH, 0x1A
+  EXTERN, 0x1B
+  PUSH, 0x1C
+  PUSH, 0x1A
+  PUSH, 0x2
+  NOP
+  PUSH, 0x43
+  COPY
+  PUSH, 0x44
+  COPY
+  PUSH, 0x45
+  COPY
+  PUSH, 0x43
+  PUSH, 0x46
+  COPY
+  PUSH, 0x44
+  PUSH, 0x47
+  COPY
+  PUSH, 0x45
+  PUSH, 0x48
+  COPY
+  PUSH, 0x47
+  PUSH, 0x49
+  COPY
+  PUSH, 0x48
+  PUSH, 0x4A
+  COPY
+  PUSH, 0x49
+  PUSH, 0x4A
+  PUSH, 0x4B
+  EXTERN, 0x4C
+  PUSH, 0x4B
+  JUMP_IF_FALSE, 0x56C
+  JUMP, 0x520
+  PUSH, 0x46
+  PUSH, 0x4D
+  COPY
+  PUSH, 0x9
+  PUSH, 0x4D
+  PUSH, 0x4E
+  EXTERN, 0x4F
+  PUSH, 0x4E
+  EXTERN, 0x50
+  JUMP, 0x600
+  PUSH, 0x46
+  PUSH, 0x51
+  COPY
+  PUSH, 0x9
+  PUSH, 0x51
+  PUSH, 0x52
+  EXTERN, 0x53
+  PUSH, 0x52
+  EXTERN, 0x54
+  PUSH, 0x47
+  PUSH, 0x55
+  COPY
+  PUSH, 0x55
+  EXTERN, 0x56
+  PUSH, 0x48
+  PUSH, 0x57
+  COPY
+  PUSH, 0x57
+  EXTERN, 0x58
+  JUMP, 0x600
+  PUSH, 0x59
+  NOP
+  PUSH, 0x1D
+  COPY
+  PUSH, 0xA
+  PUSH, 0x1E
+  COPY
+  PUSH, 0x1F
+  PUSH, 0x1E
+  PUSH, 0x20
+  EXTERN, 0x21
+  PUSH, 0x22
+  PUSH, 0x20
+  PUSH, 0x3
+  NOP
+  PUSH, 0x43
+  COPY
+  PUSH, 0x44
+  COPY
+  PUSH, 0x45
+  COPY
+  PUSH, 0x43
+  PUSH, 0x46
+  COPY
+  PUSH, 0x44
+  PUSH, 0x47
+  COPY
+  PUSH, 0x45
+  PUSH, 0x48
+  COPY
+  PUSH, 0x47
+  PUSH, 0x49
+  COPY
+  PUSH, 0x48
+  PUSH, 0x4A
+  COPY
+  PUSH, 0x49
+  PUSH, 0x4A
+  PUSH, 0x4B
+  EXTERN, 0x4C
+  PUSH, 0x4B
+  JUMP_IF_FALSE, 0x774
+  JUMP, 0x728
+  PUSH, 0x46
+  PUSH, 0x4D
+  COPY
+  PUSH, 0x9
+  PUSH, 0x4D
+  PUSH, 0x4E
+  EXTERN, 0x4F
+  PUSH, 0x4E
+  EXTERN, 0x50
+  JUMP, 0x808
+  PUSH, 0x46
+  PUSH, 0x51
+  COPY
+  PUSH, 0x9
+  PUSH, 0x51
+  PUSH, 0x52
+  EXTERN, 0x53
+  PUSH, 0x52
+  EXTERN, 0x54
+  PUSH, 0x47
+  PUSH, 0x55
+  COPY
+  PUSH, 0x55
+  EXTERN, 0x56
+  PUSH, 0x48
+  PUSH, 0x57
+  COPY
+  PUSH, 0x57
+  EXTERN, 0x58
+  JUMP, 0x808
+  PUSH, 0x59
+  NOP
+  PUSH, 0x23
+  COPY
+  PUSH, 0xA
+  PUSH, 0x24
+  COPY
+  PUSH, 0x25
+  PUSH, 0x24
+  PUSH, 0x26
+  EXTERN, 0x27
+  PUSH, 0x28
+  PUSH, 0x26
+  PUSH, 0x4
+  NOP
+  PUSH, 0x43
+  COPY
+  PUSH, 0x44
+  COPY
+  PUSH, 0x45
+  COPY
+  PUSH, 0x43
+  PUSH, 0x46
+  COPY
+  PUSH, 0x44
+  PUSH, 0x47
+  COPY
+  PUSH, 0x45
+  PUSH, 0x48
+  COPY
+  PUSH, 0x47
+  PUSH, 0x49
+  COPY
+  PUSH, 0x48
+  PUSH, 0x4A
+  COPY
+  PUSH, 0x49
+  PUSH, 0x4A
+  PUSH, 0x4B
+  EXTERN, 0x4C
+  PUSH, 0x4B
+  JUMP_IF_FALSE, 0x97C
+  JUMP, 0x930
+  PUSH, 0x46
+  PUSH, 0x4D
+  COPY
+  PUSH, 0x9
+  PUSH, 0x4D
+  PUSH, 0x4E
+  EXTERN, 0x4F
+  PUSH, 0x4E
+  EXTERN, 0x50
+  JUMP, 0xA10
+  PUSH, 0x46
+  PUSH, 0x51
+  COPY
+  PUSH, 0x9
+  PUSH, 0x51
+  PUSH, 0x52
+  EXTERN, 0x53
+  PUSH, 0x52
+  EXTERN, 0x54
+  PUSH, 0x47
+  PUSH, 0x55
+  COPY
+  PUSH, 0x55
+  EXTERN, 0x56
+  PUSH, 0x48
+  PUSH, 0x57
+  COPY
+  PUSH, 0x57
+  EXTERN, 0x58
+  JUMP, 0xA10
+  PUSH, 0x59
+  NOP
+  PUSH, 0x29
+  COPY
+  PUSH, 0xB
+  PUSH, 0x2A
+  COPY
+  PUSH, 0x2A
+  PUSH, 0x2B
+  PUSH, 0x2C
+  EXTERN, 0x2D
+  PUSH, 0x2E
+  PUSH, 0x2C
+  PUSH, 0x5
+  NOP
+  PUSH, 0x5A
+  COPY
+  PUSH, 0x5B
+  COPY
+  PUSH, 0x5C
+  COPY
+  PUSH, 0x5A
+  PUSH, 0x5D
+  COPY
+  PUSH, 0x5B
+  PUSH, 0x5E
+  COPY
+  PUSH, 0x5C
+  PUSH, 0x5F
+  COPY
+  PUSH, 0x5E
+  PUSH, 0x60
+  COPY
+  PUSH, 0x5F
+  PUSH, 0x61
+  COPY
+  PUSH, 0x60
+  PUSH, 0x61
+  PUSH, 0x62
+  EXTERN, 0x63
+  PUSH, 0x62
+  JUMP_IF_FALSE, 0xB84
+  JUMP, 0xB38
+  PUSH, 0x5D
+  PUSH, 0x64
+  COPY
+  PUSH, 0x9
+  PUSH, 0x64
+  PUSH, 0x65
+  EXTERN, 0x66
+  PUSH, 0x65
+  EXTERN, 0x67
+  JUMP, 0xC18
+  PUSH, 0x5D
+  PUSH, 0x68
+  COPY
+  PUSH, 0x9
+  PUSH, 0x68
+  PUSH, 0x69
+  EXTERN, 0x6A
+  PUSH, 0x69
+  EXTERN, 0x6B
+  PUSH, 0x5E
+  PUSH, 0x6C
+  COPY
+  PUSH, 0x6C
+  EXTERN, 0x6D
+  PUSH, 0x5F
+  PUSH, 0x6E
+  COPY
+  PUSH, 0x6E
+  EXTERN, 0x6F
+  JUMP, 0xC18
+  PUSH, 0x70
+  NOP
+  PUSH, 0x2F
+  COPY
+  PUSH, 0xB
+  PUSH, 0x30
+  COPY
+  PUSH, 0x30
+  PUSH, 0x31
+  PUSH, 0x32
+  EXTERN, 0x33
+  PUSH, 0x34
+  PUSH, 0x32
+  PUSH, 0x6
+  NOP
+  PUSH, 0x5A
+  COPY
+  PUSH, 0x5B
+  COPY
+  PUSH, 0x5C
+  COPY
+  PUSH, 0x5A
+  PUSH, 0x5D
+  COPY
+  PUSH, 0x5B
+  PUSH, 0x5E
+  COPY
+  PUSH, 0x5C
+  PUSH, 0x5F
+  COPY
+  PUSH, 0x5E
+  PUSH, 0x60
+  COPY
+  PUSH, 0x5F
+  PUSH, 0x61
+  COPY
+  PUSH, 0x60
+  PUSH, 0x61
+  PUSH, 0x62
+  EXTERN, 0x63
+  PUSH, 0x62
+  JUMP_IF_FALSE, 0xD8C
+  JUMP, 0xD40
+  PUSH, 0x5D
+  PUSH, 0x64
+  COPY
+  PUSH, 0x9
+  PUSH, 0x64
+  PUSH, 0x65
+  EXTERN, 0x66
+  PUSH, 0x65
+  EXTERN, 0x67
+  JUMP, 0xE20
+  PUSH, 0x5D
+  PUSH, 0x68
+  COPY
+  PUSH, 0x9
+  PUSH, 0x68
+  PUSH, 0x69
+  EXTERN, 0x6A
+  PUSH, 0x69
+  EXTERN, 0x6B
+  PUSH, 0x5E
+  PUSH, 0x6C
+  COPY
+  PUSH, 0x6C
+  EXTERN, 0x6D
+  PUSH, 0x5F
+  PUSH, 0x6E
+  COPY
+  PUSH, 0x6E
+  EXTERN, 0x6F
+  JUMP, 0xE20
+  PUSH, 0x70
+  NOP
+  PUSH, 0x35
+  COPY
+  PUSH, 0xB
+  PUSH, 0x36
+  COPY
+  PUSH, 0x36
+  PUSH, 0x37
+  PUSH, 0x38
+  EXTERN, 0x39
+  PUSH, 0x3A
+  PUSH, 0x38
+  PUSH, 0x7
+  NOP
+  PUSH, 0x5A
+  COPY
+  PUSH, 0x5B
+  COPY
+  PUSH, 0x5C
+  COPY
+  PUSH, 0x5A
+  PUSH, 0x5D
+  COPY
+  PUSH, 0x5B
+  PUSH, 0x5E
+  COPY
+  PUSH, 0x5C
+  PUSH, 0x5F
+  COPY
+  PUSH, 0x5E
+  PUSH, 0x60
+  COPY
+  PUSH, 0x5F
+  PUSH, 0x61
+  COPY
+  PUSH, 0x60
+  PUSH, 0x61
+  PUSH, 0x62
+  EXTERN, 0x63
+  PUSH, 0x62
+  JUMP_IF_FALSE, 0xF94
+  JUMP, 0xF48
+  PUSH, 0x5D
+  PUSH, 0x64
+  COPY
+  PUSH, 0x9
+  PUSH, 0x64
+  PUSH, 0x65
+  EXTERN, 0x66
+  PUSH, 0x65
+  EXTERN, 0x67
+  JUMP, 0x1028
+  PUSH, 0x5D
+  PUSH, 0x68
+  COPY
+  PUSH, 0x9
+  PUSH, 0x68
+  PUSH, 0x69
+  EXTERN, 0x6A
+  PUSH, 0x69
+  EXTERN, 0x6B
+  PUSH, 0x5E
+  PUSH, 0x6C
+  COPY
+  PUSH, 0x6C
+  EXTERN, 0x6D
+  PUSH, 0x5F
+  PUSH, 0x6E
+  COPY
+  PUSH, 0x6E
+  EXTERN, 0x6F
+  JUMP, 0x1028
+  PUSH, 0x70
+  NOP
+  PUSH, 0x3B
+  COPY
+  PUSH, 0xB
+  PUSH, 0x3C
+  COPY
+  PUSH, 0x3D
+  PUSH, 0x3C
+  PUSH, 0x3E
+  EXTERN, 0x3F
+  PUSH, 0x40
+  PUSH, 0x3E
   PUSH, 0x8
-  JUMP, 0x7FFFFFFF
+  NOP
+  PUSH, 0x5A
+  COPY
+  PUSH, 0x5B
+  COPY
+  PUSH, 0x5C
+  COPY
+  PUSH, 0x5A
+  PUSH, 0x5D
+  COPY
+  PUSH, 0x5B
+  PUSH, 0x5E
+  COPY
+  PUSH, 0x5C
+  PUSH, 0x5F
+  COPY
+  PUSH, 0x5E
+  PUSH, 0x60
+  COPY
+  PUSH, 0x5F
+  PUSH, 0x61
+  COPY
+  PUSH, 0x60
+  PUSH, 0x61
+  PUSH, 0x62
+  EXTERN, 0x63
+  PUSH, 0x62
+  JUMP_IF_FALSE, 0x119C
+  JUMP, 0x1150
+  PUSH, 0x5D
+  PUSH, 0x64
+  COPY
+  PUSH, 0x9
+  PUSH, 0x64
+  PUSH, 0x65
+  EXTERN, 0x66
+  PUSH, 0x65
+  EXTERN, 0x67
+  JUMP, 0x1230
+  PUSH, 0x5D
+  PUSH, 0x68
+  COPY
+  PUSH, 0x9
+  PUSH, 0x68
+  PUSH, 0x69
+  EXTERN, 0x6A
+  PUSH, 0x69
+  EXTERN, 0x6B
+  PUSH, 0x5E
+  PUSH, 0x6C
+  COPY
+  PUSH, 0x6C
+  EXTERN, 0x6D
+  PUSH, 0x5F
+  PUSH, 0x6E
+  COPY
+  PUSH, 0x6E
+  EXTERN, 0x6F
+  JUMP, 0x1230
+  PUSH, 0x70
+  NOP
+  PUSH, 0x41
+  COPY
+  PUSH, 0x42
+  JUMP, 0x7FFFFFFC
 .code_end

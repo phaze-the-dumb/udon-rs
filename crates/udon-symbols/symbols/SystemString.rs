@@ -1,0 +1,1 @@
+fn op_Addition( val2: String, val1: String ) -> String{ format!("{}{}", val1, val2) }

@@ -1,0 +1,22 @@
+use inkwell::{types::BasicTypeEnum, values::Operand};
+
+use crate::{byte_code_compiler::ByteCodeBlock, call_utils, compile_time_heap::CompileTimeHeap};
+
+static EXTERN_NAME: &'static str = "Remainder";
+
+pub fn convert(
+  ops: Vec<Operand<'_>>,
+  address: u64,
+  udon_heap: &mut CompileTimeHeap,
+  udon_block: &mut ByteCodeBlock
+){
+  let BasicTypeEnum::FloatType(float) = ops[0].value().unwrap().get_type() else { panic!("Non float passed to FDiv, {:?}", ops[0])};
+  let type_name = match float.get_bit_width(){
+    32 => "SystemSingle",
+    64 => "SystemDouble",
+    n @ _ => { panic!("Invalid float size: {}", n) }
+  };
+
+  let name = format!("{type_name}.__op_{EXTERN_NAME}__{type_name}_{type_name}__{type_name}");
+  call_utils::call_extern(&name, 2, address, ops, udon_heap, udon_block);
+}

@@ -8,3 +8,5 @@ namespace UnityEngine{
     void Log(Any obj) __asm__("EXTERN:UnityEngineDebug.__Log__SystemObject__SystemVoid");
   }
 }
+
+char* strcat(char* obj1, char* obj2) __asm__("EXTERN:SystemString.__op_Addition__SystemString_SystemString__SystemString");
