@@ -19,6 +19,18 @@ pub fn compile( path: &'static str ) -> UdonProgram{
   let mut udon_bytes = ByteCodeCompiler::default();
   let mut udon_heap = CompileTimeHeap::default();
 
+  let mut udon_stack = {
+    let mut udon_stack = udon_bytes.define_fn("init:stack".to_owned());
+    let mut udon_block = udon_stack.define_block(0);
+
+    let stack = udon_heap.init_stack(&mut udon_block, 100);
+
+    udon_block.build(&mut udon_stack);
+    udon_stack.build(&mut udon_bytes);
+
+    stack
+  };
+
   udon_heap.push_globals(module.get_globals());
 
   let funcs: Vec<_> = module.get_functions().collect();
@@ -28,7 +40,6 @@ pub fn compile( path: &'static str ) -> UdonProgram{
     if cname.starts_with("EXTERN:"){ continue }
 
     let name = rustc_demangle::demangle(&cname).to_string();
-    println!("{} 0x{:x}", &name, func.as_value_ref() as u64);
 
     let mut udon_func = udon_bytes.define_fn(cname.clone());
 
@@ -50,7 +61,6 @@ pub fn compile( path: &'static str ) -> UdonProgram{
     let blocks = func.get_basic_blocks();
     for block in blocks{
       let block_address = block.as_mut_ptr() as u64;
-      println!("Start block 0x{:x}", &block_address);
       let mut udon_block = udon_func.define_block(block_address);
 
       let instructions = block.get_instructions();
@@ -59,19 +69,13 @@ pub fn compile( path: &'static str ) -> UdonProgram{
         let ops: Vec<_> = i.get_operands().map(|x| x.unwrap()).collect();
 
         let address = i.as_value_ref() as u64;
-        
-        println!("{:?} 0x{:x}", &opcode, address);
-
-        for op in &ops{
-          println!("{:?}", op);
-        }
 
         match opcode{
           InstructionOpcode::Alloca => instructions::alloca::convert(address, &mut udon_heap),
           InstructionOpcode::Store => instructions::store::convert(ops, &mut udon_heap, &mut udon_block),
           InstructionOpcode::Load => instructions::load::convert(ops, address, &mut udon_heap, &mut udon_block),
 
-          InstructionOpcode::Call => instructions::call::convert(ops, address, &mut udon_heap, &mut udon_block),
+          InstructionOpcode::Call => instructions::call::convert(ops, address, &mut udon_heap, &mut udon_block, &mut udon_stack),
 
           InstructionOpcode::ICmp => instructions::icmp::convert(i, ops, address, &mut udon_heap, &mut udon_block),
           InstructionOpcode::FCmp => instructions::fcmp::convert(i, ops, address, &mut udon_heap, &mut udon_block),

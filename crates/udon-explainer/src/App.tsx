@@ -33,6 +33,16 @@ let App = () => {
 
   let scrollSnap = true;
 
+  let formatArray = ( array: any ): string => {
+    let text = [];
+
+    for(let el of array){
+      text.push(el[1].c);
+    }
+
+    return text.join(", ");
+  }
+
   let explainOpCode = async () => {
     let op = opcode[bytecode[pc()]];
 
@@ -83,11 +93,10 @@ let App = () => {
       let arg_num: number = await invoke('get_extern_arg_length', { externName })
       let args = [];
 
+      for (let i = 0; i < arg_num; i++)args.push(heap[stack[i]]);
+
       let returnAddr = null;
       if(!externName.endsWith("Void"))returnAddr = stack[arg_num - 1];
-
-      for (let i = arg_num - ( returnAddr === null ? 1 : 2 ); i >= 0; i--)args.push(heap[stack[i]]);
-
       
       console.log(returnAddr, arg_num, stack)
 
@@ -177,7 +186,7 @@ let App = () => {
       heapValues[i].innerHTML = `
         <div class="mr-2 px-2 bg-black text-white">0x${i.toString(16)}</div>
         <div class="mr-2 px-2 bg-gray-300 rounded-[5px]">${ newValue.t }</div>
-        <div>${ newValue.c !== undefined ? newValue.c : "" }</div>`;
+        <div>${ newValue.c !== undefined ? ( newValue.t === "Array" ? formatArray(newValue.c) : newValue.c ) : "" }</div>`;
     }
   })
 
@@ -279,10 +288,6 @@ let App = () => {
       invoke('step');
     }, 100);
   }
-
-  window.addEventListener('load', () => {
-    invoke('compile')
-  })
 
   return (
     <>

@@ -254,3 +254,39 @@ impl From<bool> for Value{
 impl From<String> for Value{
   fn from(value: String) -> Self { Value::String(value) }
 }
+
+impl<T> From<Vec<T>> for Value
+where
+  T: Into<Value>
+{
+  fn from(value: Vec<T>) -> Self {
+    let mut vals = vec![];
+
+    for val in value{
+      vals.push(( None, val.into() ));
+    }
+
+    Value::Array(vals)
+  }
+}
+
+impl From<( &str, &str )> for Value {
+  fn from(( type_, value ): ( &str, &str )) -> Self {
+    if value == "null" { return Value::Null }
+
+    match &type_[1..]{
+      "SystemInt16" => Value::Short(value.parse().unwrap()),
+      "SystemInt32" => Value::Int(value.parse().unwrap()),
+      "SystemInt64" => Value::Long(value.parse().unwrap()),
+
+      "SystemSingle" => Value::Float(value.parse().unwrap()),
+      "SystemDouble" => Value::Double(value.parse().unwrap()),
+
+      "SystemString" => Value::String(value[1..value.len() - 1].to_owned()),
+
+      "SystemObject" => panic!("Cannot initialise SystemObject from heap."),
+
+      _ => panic!("Invalid type: {}", type_)
+    }
+  }
+}

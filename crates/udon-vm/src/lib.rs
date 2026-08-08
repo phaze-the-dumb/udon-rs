@@ -1,5 +1,5 @@
 use core::panic;
-use std::collections::{HashMap, VecDeque};
+use std::{collections::{HashMap, VecDeque}, ptr::null_mut};
 
 use ahash::RandomState;
 use udon::{UdonHeap, UdonProgram};
@@ -40,7 +40,6 @@ impl UdonVM{
       map.insert(name.clone(), UdonExternCallable { name, arg_count, call });
     }
 
-    // TODO: We should clone the heap and store it inside the vm instead of the program.
     Self {
       processed_bytes: Self::process_byte_code(program.byte_code.clone()),
       heap: program.heap.clone(),
@@ -52,7 +51,7 @@ impl UdonVM{
     }
   }
 
-  pub fn define_symbol( &mut self, extern_name: &'static str, arg_count: usize, call: impl FnMut(Vec<Value>) -> Value + 'static ){
+  pub fn define_symbol( &mut self, extern_name: &'static str, arg_count: usize, call: impl FnMut(Vec<*mut Value>) -> Value + 'static ){
     let extern_ = UdonExternCallable {
       name: extern_name.to_owned(),
       arg_count,
@@ -72,8 +71,8 @@ impl UdonVM{
 
   pub fn call( &mut self, fn_name: &'static str ) -> u32{
     let Some(addr) = self.entry_points.get(fn_name).map(|x| *x) else{ panic!("Cannot find function {}", fn_name) };
-    
-    self.program_counter = addr;
+
+    self.program_counter = addr / 4;
     self.interpret()
   }
 
@@ -141,10 +140,10 @@ impl UdonVM{
         
         for _ in 0..callable.arg_count{ args_addresses.push(self.stack.pop_back().unwrap()); }
 
-        let mut args = vec![Value::Null; callable.arg_count];
+        let mut args = vec![null_mut(); callable.arg_count];
 
         for i in 0..args_addresses.len(){
-          let arg = self.heap.get_variable(args_addresses[i]);
+          let arg = self.heap.get_variable_ptr(args_addresses[i]);
           if self.debug{ print!(" {:?} ({})", arg, args_addresses[i]); }
 
           args[i] = arg;
@@ -153,7 +152,6 @@ impl UdonVM{
         let return_val = (callable.call)(args);
         if return_val != Value::Null{
           let return_address = *args_addresses.first().unwrap();
-          // dbg!(return_address, return_val);
           self.heap.set_variable(return_address, return_val);
         }
 

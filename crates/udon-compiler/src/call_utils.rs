@@ -40,7 +40,7 @@ pub fn call_extern(
     udon_block.inst_value(heap_addr as u32);
   }
 
-  let heap_addr = udon_heap.push_value(Value::String(func_name.to_owned()));
+  let heap_addr = udon_heap.push_const_value(Value::String(func_name.to_owned()));
 
   udon_block.inst_opcode(OpCode::Extern);
   udon_block.inst_value(heap_addr as u32);

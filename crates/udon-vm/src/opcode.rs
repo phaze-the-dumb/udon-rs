@@ -1,3 +1,4 @@
+use anyhow::bail;
 use enum_from::EnumTryFrom;
 
 #[derive(Debug, PartialEq, EnumTryFrom, Clone)]
@@ -42,5 +43,20 @@ impl OpCode{
       Self::JumpIndirect => "JUMP_INDIRECT",
       Self::Copy => "COPY"
     }
+  }
+
+  pub fn from_asm_string( asm: &str ) -> anyhow::Result<Self>{
+    Ok(match asm{
+      "NOP" => Self::Nop,
+      "PUSH" => Self::Push,
+      "POP" => Self::Pop,
+      "JUMP_IF_FALSE" => Self::JumpIfFalse,
+      "JUMP" => Self::Jump,
+      "EXTERN" => Self::Extern,
+      "ANNOTATION" => Self::Annotation,
+      "JUMP_INDIRECT" => Self::JumpIndirect,
+      "COPY" => Self::Copy,
+      _ => bail!("Invalid asm string")
+    })
   }
 }

@@ -1,6 +1,6 @@
 use std::{ collections::HashMap, sync::mpsc::{ Sender, channel }, thread };
 
-use tauri::{Builder, Emitter, Manager, State, Window};
+use tauri::{Builder, DragDropEvent, Emitter, Manager, State, Window, WindowEvent};
 use udon::UdonProgram;
 use udon_vm::UdonVM;
 
@@ -12,7 +12,7 @@ enum UdonVMCommand{
 
 #[tauri::command]
 fn get_extern_arg_length( extern_name: String, call_map: State<HashMap<String, usize>> ) -> usize{
-  // dbg!(&extern_name);
+  dbg!(&extern_name);
   *call_map.get(&extern_name).unwrap()
 }
 
@@ -34,6 +34,25 @@ pub fn run(){
   Builder::default()
     .plugin(tauri_plugin_opener::init())
     .invoke_handler(tauri::generate_handler![compile, step, get_extern_arg_length])
+    .on_window_event(|window, ev| {
+      match ev{ 
+        WindowEvent::DragDrop(ev) => {
+          match ev{
+            DragDropEvent::Drop { paths, position: _ } => {
+              let path = paths.first().unwrap();
+              let program = uasm::read_uasm_from_path(path);
+
+              window.emit("program-compiled", ( UdonVM::process_byte_code(program.byte_code.clone()), program.heap.get_values() )).unwrap();  
+              let vm: State<'_, Sender<UdonVMCommand>> = window.state();
+              
+              vm.send(UdonVMCommand::Program(program)).unwrap();
+            },
+            _ => {}
+          }
+        }
+        _ => {}
+      }
+    })
     .setup(| app | {
       let ( vm_sender, vm_recv ) = channel();
 

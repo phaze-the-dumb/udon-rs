@@ -1,11 +1,7 @@
 use udon_vm::UdonVM;
 
-fn main() {
-  let program = udon_compiler::compile("test.cpp");
-  // dbg!(&program);
-  uasm::write_uasm_to_path(&program, "test.uasm");
-
-  println!("\n\n\nVM:");
+fn main(){
+  let program = uasm::read_uasm_from_path("test.uasm");
 
   let mut vm = UdonVM::load_program(&program);
   // vm.debug();

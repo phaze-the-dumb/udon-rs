@@ -4086,7 +4086,9 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
 name = "uasm"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "udon",
+ "udon-symbols",
  "udon-vm",
 ]
 
@@ -4124,6 +4126,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-opener",
+ "uasm",
  "udon",
  "udon-compiler",
  "udon-symbols",
@@ -4153,6 +4156,7 @@ name = "udon-vm"
 version = "0.1.0"
 dependencies = [
  "ahash",
+ "anyhow",
  "enum_from",
  "serde",
  "udon",

@@ -5,7 +5,7 @@ use udon_symbols::Value;
 pub struct UdonExternCallable{
   pub name: String,
   pub arg_count: usize,
-  pub call: Box<dyn FnMut( Vec<Value> ) -> Value>
+  pub call: Box<dyn FnMut( Vec<*mut Value> ) -> Value>
 }
 
 impl Debug for UdonExternCallable{

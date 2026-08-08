@@ -96,11 +96,21 @@ impl ByteCodeCompiler{
     let mut entry_points = HashMap::new();
     let mut bytes = vec![];
 
+    let mut offset = 0;
+
     for ( fn_name, fn_body ) in &self.functions{
       let Some(udon_fn_name) = EXPORTABLE_FUNCTIONS.get(&fn_name).map(|x| *x) else { continue; };
       entry_points.insert(udon_fn_name.to_owned(), bytes.len());
 
-      compile_function(&mut bytes, &fn_body.blocks, &self.functions, 0);
+      if udon_fn_name == "_start"{
+        for ( fn_name, fn_body ) in &self.functions{
+          dbg!(&fn_name);
+          if !fn_name.starts_with("init:"){ continue; }
+          offset += compile_function(&mut bytes, &fn_body.blocks, &self.functions, offset);
+        }
+      }
+
+      offset += compile_function(&mut bytes, &fn_body.blocks, &self.functions, offset);
 
       bytes.push((OpCode::Jump as u32).to_be_bytes());
       bytes.push((i32::MAX - 3).to_be_bytes());

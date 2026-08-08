@@ -27,3 +27,4 @@ udon-compiler = { path = "../../udon-compiler" }
 udon = { path = "../../udon" }
 udon-vm = { path = "../../udon-vm" }
 udon-symbols = { path = "../../udon-symbols" }
+uasm = { path = "../../uasm" }
