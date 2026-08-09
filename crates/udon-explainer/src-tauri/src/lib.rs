@@ -6,8 +6,14 @@ use udon_vm::UdonVM;
 
 #[derive(serde::Deserialize)]
 enum UdonVMCommand{
+  GoTo(String),
   Program(UdonProgram),
   Step
+}
+
+#[tauri::command]
+fn goto( func: String, vm: State<Sender<UdonVMCommand>> ){
+  vm.send(UdonVMCommand::GoTo(func)).unwrap();
 }
 
 #[tauri::command]
@@ -33,7 +39,7 @@ fn step( vm: State<Sender<UdonVMCommand>> ){
 pub fn run(){
   Builder::default()
     .plugin(tauri_plugin_opener::init())
-    .invoke_handler(tauri::generate_handler![compile, step, get_extern_arg_length])
+    .invoke_handler(tauri::generate_handler![compile, step, get_extern_arg_length, goto])
     .on_window_event(|window, ev| {
       match ev{ 
         WindowEvent::DragDrop(ev) => {
@@ -72,6 +78,10 @@ pub fn run(){
         loop {
           let dat = vm_recv.recv().unwrap();
           match dat{
+            UdonVMCommand::GoTo(func) => {
+              vm.goto(func);
+              handle.emit("program-counter-update", vm.program_counter).unwrap();
+            },
             UdonVMCommand::Program(program) => {
               vm = UdonVM::load_program(&program);
               // vm.debug();
@@ -81,7 +91,6 @@ pub fn run(){
               if wait_for_new_vm{ continue; }
 
               if vm.step(&mut result){ 
-                dbg!(result);
                 wait_for_new_vm = true;
               }
 

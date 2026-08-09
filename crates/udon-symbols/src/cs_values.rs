@@ -275,6 +275,10 @@ impl From<( &str, &str )> for Value {
     if value == "null" { return Value::Null }
 
     match &type_[1..]{
+      "SystemUInt16" => Value::UShort(value.parse().unwrap()),
+      "SystemUInt32" => Value::UInt(value.parse().unwrap()),
+      "SystemUInt64" => Value::ULong(value.parse().unwrap()),
+
       "SystemInt16" => Value::Short(value.parse().unwrap()),
       "SystemInt32" => Value::Int(value.parse().unwrap()),
       "SystemInt64" => Value::Long(value.parse().unwrap()),

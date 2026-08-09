@@ -1,4 +1,4 @@
-use std::{env, process::Command};
+use std::process::Command;
 
 pub fn compile_clang_to_ir( path: &'static str ) -> String{
   let path = &path[0..path.len() - 4];

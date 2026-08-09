@@ -24,12 +24,19 @@ pub fn write_uasm( program: &UdonProgram, buf: &mut impl Write ){
 
   writeln!(buf, ".code_start").unwrap();
 
-  writeln!(buf, ".export _start").unwrap();
-  writeln!(buf, "_start:").unwrap();
-
   let mut index = 0;
   loop {
     if index >= udon_bytes.len(){ break }
+
+    for ( name, addr ) in &program.entry_points{
+      if *addr == index{
+        let name = name;
+
+        writeln!(buf, ".export {}", name).unwrap();
+        writeln!(buf, "{}:", name).unwrap();
+      }
+    }
+
     let opcode = OpCode::try_from(udon_bytes[index]).unwrap();
 
     write!(buf, "  {}", opcode.as_asm_string()).unwrap();

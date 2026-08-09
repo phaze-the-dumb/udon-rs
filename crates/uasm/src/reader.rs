@@ -55,7 +55,14 @@ fn read_uasm_byte_code(
 
   let mut byte_code = vec![];
 
+  let mut first = true;
+
   while let Some(line) = lines.next().map(|x| x.trim()) {
+    if first && !line.starts_with(".export ") && !line.ends_with(":"){
+      reading_byte_code = true;
+      first = false;
+    }
+
     if reading_byte_code{
       let ( opcode, arg ) = line.split_once(", ").unwrap_or_else(|| ( line, "" ));
 
@@ -96,6 +103,8 @@ fn read_uasm_byte_code(
             let func_name = line.replacen(".export ", "", 1);
             exports.push(func_name);
           } else{
+            dbg!(&line);
+
             let ( name, colon ) = line.split_at(line.len() - 1);
             assert_eq!(colon, ":");
 

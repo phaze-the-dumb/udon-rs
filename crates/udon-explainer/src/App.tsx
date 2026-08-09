@@ -93,10 +93,10 @@ let App = () => {
       let arg_num: number = await invoke('get_extern_arg_length', { externName })
       let args = [];
 
-      for (let i = 0; i < arg_num; i++)args.push(heap[stack[i]]);
+      for (let i = 0; i < arg_num; i++)args.push(heap[stack[stack.length - 1 - i]]);
 
       let returnAddr = null;
-      if(!externName.endsWith("Void"))returnAddr = stack[arg_num - 1];
+      if(!externName.endsWith("Void"))returnAddr = stack[stack.length - arg_num];
       
       console.log(returnAddr, arg_num, stack)
 
@@ -104,7 +104,7 @@ let App = () => {
       explainContainer.appendChild(<div>
         With arguments
         <For each={args}>
-          { item => <span class="px-2 bg-gray-400 rounded-[5px] inline-block mx-1">{ item.c }</span>}
+          { item => <span class="px-2 bg-gray-400 rounded-[5px] inline-block mx-1">{ item.t === "Array" ? JSON.stringify(item.c.map((x: any) => x[1].c)) : item.c }</span>}
         </For>
       </div> as Node);
       explainContainer.appendChild(<div>Returns to <span class="px-2 bg-gray-400 rounded-[5px] inline-block">0x{ returnAddr!.toString(16) }</span></div> as Node);
@@ -311,6 +311,13 @@ let App = () => {
           onClick={() => autoStep()}
         >
           Auto Step
+        </div>
+
+        <div 
+          class="ml-2 px-10 py-2 bg-gray-500 inline-block rounded-[10px] select-none" 
+          onClick={() => invoke("goto", { func: "_start" })}
+        >
+          Go to _start
         </div>
 
         <div class="ml-2 inline-block">Program Counter: { pc() }</div>

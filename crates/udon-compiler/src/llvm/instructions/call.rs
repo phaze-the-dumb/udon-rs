@@ -1,15 +1,12 @@
 use inkwell::values::Operand;
-use udon_symbols::Value;
-use udon_vm::OpCode;
 
-use crate::{byte_code_compiler::ByteCodeBlock, call_utils, compile_time_heap::{CompileTimeHeap, CompileTimeStack}};
+use crate::{byte_code_compiler::ByteCodeBlock, call_utils, compile_time_heap::CompileTimeHeap};
 
 pub fn convert(
   ops: Vec<Operand<'_>>,
   address: u64,
   udon_heap: &mut CompileTimeHeap,
-  udon_block: &mut ByteCodeBlock,
-  udon_stack: &mut CompileTimeStack
+  udon_block: &mut ByteCodeBlock
 ){
   // Call a function, might be external OR internal, we need to resolve that.
   let arg_count = ops.len() - 1;
@@ -26,17 +23,13 @@ pub fn convert(
   } else {
     // Internal function
 
-    let value = udon_heap.push_const_value(Value::Int(arg_count as i32)) as u32;
-    udon_stack.push(udon_block, udon_heap, value);
+    let mut arg_types = vec![];
 
-    call_utils::call_intern(name, arg_count, address, ops, udon_heap, udon_block);
+    for i in 0..arg_count{
+      arg_types.push(ops[i].value().unwrap().get_type().print_to_string().to_string());
+    }
 
-    // let addr = udon_stack.pop(udon_block, udon_heap);
-
-    // udon_block.inst_opcode(OpCode::Push);
-    // udon_block.inst_value(addr);
-
-    // udon_block.inst_opcode(OpCode::Extern);
-    // udon_block.inst_value(udon_heap.push_const_value(Value::String("UnityEngineDebug.__Log__SystemObject__SystemVoid".to_owned())) as u32);
+    let name = format!("{}__{}", name, arg_types.join("_"));
+    call_utils::call_intern(&name, arg_count, address, ops, udon_heap, udon_block);
   }
 }

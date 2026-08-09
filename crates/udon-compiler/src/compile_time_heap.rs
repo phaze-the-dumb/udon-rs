@@ -5,7 +5,7 @@ use udon::UdonHeap;
 use udon_symbols::Value;
 use udon_vm::OpCode;
 
-use crate::{byte_code_compiler::ByteCodeBlock, value_ext::LLVMValueExt};
+use crate::value_ext::LLVMValueExt;
 
 #[derive(Debug)]
 pub struct CompileTimeHeap{
@@ -25,26 +25,6 @@ impl Default for CompileTimeHeap{
 }
 
 impl CompileTimeHeap{
-  pub fn init_stack( &mut self, udon_bytes: &mut ByteCodeBlock, stack_size: usize ) -> CompileTimeStack{
-    let stack_offset = self.values.len();
-
-    self.push_value(Value::Int(0)); // (Stack head) stack_offset + 0
-    self.push_value(Value::Null); // (Stack) stack_offset + 1
-    self.push_value(Value::Null); // (Stack result) stack_offset + 2
-    self.push_const_value(Value::Int(1)); // (Const 1) stack_offset + 3
-
-    udon_bytes.inst_opcode(OpCode::Push);
-    udon_bytes.inst_value(self.push_const_value(Value::Int(stack_size as i32)) as u32);
-
-    udon_bytes.inst_opcode(OpCode::Push);
-    udon_bytes.inst_value(stack_offset as u32 + 1);
-
-    udon_bytes.inst_opcode(OpCode::Extern);
-    udon_bytes.inst_value(self.push_const_value(Value::String("SystemInt32Array.__ctor__SystemInt32__SystemInt32Array".to_owned())) as u32);
-  
-    CompileTimeStack { stack_offset }
-  }
-
   pub fn push_globals( &mut self, globals: GlobalIterator<'_> ){
     for global in globals{
       let address = global.as_value_ref() as u64;
@@ -90,9 +70,7 @@ impl CompileTimeHeap{
       }
     }
 
-    println!("LOOKING FOR ONE {:?}", value);
     if val_found{
-      println!("FOUND ONE {:?}", value);
       heap_index
     } else{
       heap_index = self.values.len();
@@ -131,43 +109,68 @@ pub struct CompileTimeStack{
 }
 
 impl CompileTimeStack{
-  pub fn push( &self, udon_bytes: &mut ByteCodeBlock, udon_heap: &mut CompileTimeHeap, src_addr: u32 ){
+  pub fn new( udon_heap: &mut CompileTimeHeap, udon_bytes: &mut Vec<u32>, stack_size: usize ) -> CompileTimeStack{
+    let stack_offset = udon_heap.values.len();
+
+    udon_heap.push_value(Value::Int(0)); // (Stack head) stack_offset + 0
+    udon_heap.push_value(Value::Null); // (Stack) stack_offset + 1
+    udon_heap.push_value(Value::Null); // (Stack result) stack_offset + 2
+    udon_heap.push_const_value(Value::Int(1)); // (Const 1) stack_offset + 3
+
+    udon_bytes.push(OpCode::Push as u32);
+    udon_bytes.push(udon_heap.push_const_value(Value::Int(stack_size as i32)) as u32);
+
+    udon_bytes.push(OpCode::Push as u32);
+    udon_bytes.push(stack_offset as u32 + 1);
+
+    udon_bytes.push(OpCode::Extern as u32);
+    udon_bytes.push(udon_heap.push_const_value(Value::String("SystemUInt32Array.__ctor__SystemInt32__SystemUInt32Array".to_owned())) as u32);
+
+    let stack = CompileTimeStack { stack_offset };
+
+    let src_addr = udon_heap.push_const_value(Value::UInt(i32::MAX as u32 - 3));
+    stack.push(udon_bytes, udon_heap, src_addr as u32);
+
+    stack
+  }
+
+  pub fn push( &self, udon_bytes: &mut Vec<u32>, udon_heap: &mut CompileTimeHeap, src_addr: u32 ){
     let const_1 = self.stack_offset as u32 + 3;
     let stack_addr = self.stack_offset as u32 + 1;
     let stack_head_addr = self.stack_offset as u32 + 0;
 
     {
       // stack[stack_head] = value
-      udon_bytes.inst_opcode(OpCode::Push);
-      udon_bytes.inst_value(stack_addr);
+      udon_bytes.push(OpCode::Push as u32);
+      udon_bytes.push(stack_addr);
 
-      udon_bytes.inst_opcode(OpCode::Push);
-      udon_bytes.inst_value(stack_head_addr);
+      udon_bytes.push(OpCode::Push as u32);
+      udon_bytes.push(stack_head_addr);
 
-      udon_bytes.inst_opcode(OpCode::Push);
-      udon_bytes.inst_value(src_addr as u32);
+      udon_bytes.push(OpCode::Push as u32);
+      udon_bytes.push(src_addr as u32);
       
-      udon_bytes.inst_opcode(OpCode::Extern);
-      udon_bytes.inst_value(udon_heap.push_const_value(Value::String("SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid".to_owned())) as u32);
+      udon_bytes.push(OpCode::Extern as u32);
+      udon_bytes.push(udon_heap.push_const_value(Value::String("SystemUInt32Array.__Set__SystemInt32_SystemUInt32__SystemVoid".to_owned())) as u32);
     }
 
     {
       // stack_head += 1;
-      udon_bytes.inst_opcode(OpCode::Push);
-      udon_bytes.inst_value(stack_head_addr);
+      udon_bytes.push(OpCode::Push as u32);
+      udon_bytes.push(stack_head_addr);
 
-      udon_bytes.inst_opcode(OpCode::Push);
-      udon_bytes.inst_value(const_1);
+      udon_bytes.push(OpCode::Push as u32);
+      udon_bytes.push(const_1);
 
-      udon_bytes.inst_opcode(OpCode::Push);
-      udon_bytes.inst_value(stack_head_addr);
+      udon_bytes.push(OpCode::Push as u32);
+      udon_bytes.push(stack_head_addr);
 
-      udon_bytes.inst_opcode(OpCode::Extern);
-      udon_bytes.inst_value(udon_heap.push_const_value(Value::String("SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32".to_owned())) as u32);
+      udon_bytes.push(OpCode::Extern as u32);
+      udon_bytes.push(udon_heap.push_const_value(Value::String("SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32".to_owned())) as u32);
     }
   }
 
-  pub fn pop( &self, udon_bytes: &mut ByteCodeBlock, udon_heap: &mut CompileTimeHeap ) -> u32{
+  pub fn pop( &self, udon_bytes: &mut Vec<u32>, udon_heap: &mut CompileTimeHeap ) -> u32{
     let const_1 = self.stack_offset as u32 + 3;
     let stack_result_addr = self.stack_offset as u32 + 2;
     let stack_addr = self.stack_offset as u32 + 1;
@@ -175,32 +178,32 @@ impl CompileTimeStack{
 
     {
       // stack_head -= 1;
-      udon_bytes.inst_opcode(OpCode::Push);
-      udon_bytes.inst_value(stack_head_addr);
+      udon_bytes.push(OpCode::Push as u32);
+      udon_bytes.push(stack_head_addr);
 
-      udon_bytes.inst_opcode(OpCode::Push);
-      udon_bytes.inst_value(const_1);
+      udon_bytes.push(OpCode::Push as u32);
+      udon_bytes.push(const_1);
 
-      udon_bytes.inst_opcode(OpCode::Push);
-      udon_bytes.inst_value(stack_head_addr);
+      udon_bytes.push(OpCode::Push as u32);
+      udon_bytes.push(stack_head_addr);
 
-      udon_bytes.inst_opcode(OpCode::Extern);
-      udon_bytes.inst_value(udon_heap.push_const_value(Value::String("SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32".to_owned())) as u32);
+      udon_bytes.push(OpCode::Extern as u32);
+      udon_bytes.push(udon_heap.push_const_value(Value::String("SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32".to_owned())) as u32);
     }
 
     {
       // stack_result = stack[stack_head]
-      udon_bytes.inst_opcode(OpCode::Push);
-      udon_bytes.inst_value(stack_addr);
+      udon_bytes.push(OpCode::Push as u32);
+      udon_bytes.push(stack_addr);
 
-      udon_bytes.inst_opcode(OpCode::Push);
-      udon_bytes.inst_value(stack_head_addr);
+      udon_bytes.push(OpCode::Push as u32);
+      udon_bytes.push(stack_head_addr);
 
-      udon_bytes.inst_opcode(OpCode::Push);
-      udon_bytes.inst_value(stack_result_addr as u32);
+      udon_bytes.push(OpCode::Push as u32);
+      udon_bytes.push(stack_result_addr as u32);
       
-      udon_bytes.inst_opcode(OpCode::Extern);
-      udon_bytes.inst_value(udon_heap.push_const_value(Value::String("SystemInt32Array.__Get__SystemInt32__SystemInt32".to_owned())) as u32);
+      udon_bytes.push(OpCode::Extern as u32);
+      udon_bytes.push(udon_heap.push_const_value(Value::String("SystemUInt32Array.__Get__SystemInt32__SystemUInt32".to_owned())) as u32);
     }
 
     stack_result_addr

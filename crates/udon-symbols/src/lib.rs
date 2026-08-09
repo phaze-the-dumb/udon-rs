@@ -8,29 +8,29 @@ mod cs_values;
 mod cs_values_ext;
 mod cs_values_ptr_ext;
 
-pub fn SystemInt32Array__ctor__SystemInt32__SystemInt32Array(values: Vec<*mut Value>)-> Value {
+pub fn SystemUInt32Array__ctor__SystemInt32__SystemUInt32Array(values: Vec<*mut Value>)-> Value {
   let size = <i32 as CsValuePtrExt>::try_from(values[1]).unwrap();
 
 
  
-  Value::from(vec![0i32; size as usize])
+  Value::from(vec![0u32; size as usize])
 }
-pub fn SystemInt32Array__Set__SystemInt32_SystemInt32__SystemVoid(values: Vec<*mut Value>)-> Value {
+pub fn SystemUInt32Array__Set__SystemInt32_SystemUInt32__SystemVoid(values: Vec<*mut Value>)-> Value {
   let index = <i32 as CsValuePtrExt>::try_from(values[1]).unwrap();
-  let value = <i32 as CsValuePtrExt>::try_from(values[0]).unwrap();
+  let value = <u32 as CsValuePtrExt>::try_from(values[0]).unwrap();
   let array = unsafe { values[2].as_mut().unwrap() };
 
 
   match array{
     Value::Array(arr) => {
-      arr[index as usize].1 = Value::Int(value);
+      arr[index as usize].1 = Value::UInt(value);
     },
     _ => panic!("Value is not an array. {:?}", array)
   }
 
   Value::Null
 }
-pub fn SystemInt32Array__Get__SystemInt32__SystemInt32(values: Vec<*mut Value>)-> Value {
+pub fn SystemUInt32Array__Get__SystemInt32__SystemUInt32(values: Vec<*mut Value>)-> Value {
   let index = <i32 as CsValuePtrExt>::try_from(values[1]).unwrap();
   let array = unsafe { values[2].as_mut().unwrap() };
 
@@ -363,9 +363,9 @@ pub fn UnityEngineDebug__LogError__SystemObject__SystemVoid(values: Vec<*mut Val
 pub fn all() -> HashMap<String, ( Box<dyn FnMut(Vec<*mut Value>) -> Value + 'static>, usize )>{
   let mut map: HashMap<String, ( Box<dyn FnMut(Vec<*mut Value>) -> Value + 'static>, usize )> = HashMap::new();
 
-  map.insert("SystemInt32Array.__ctor__SystemInt32__SystemInt32Array".to_owned(), ( Box::new(SystemInt32Array__ctor__SystemInt32__SystemInt32Array), 2 ));
-  map.insert("SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid".to_owned(), ( Box::new(SystemInt32Array__Set__SystemInt32_SystemInt32__SystemVoid), 3 ));
-  map.insert("SystemInt32Array.__Get__SystemInt32__SystemInt32".to_owned(), ( Box::new(SystemInt32Array__Get__SystemInt32__SystemInt32), 3 ));
+  map.insert("SystemUInt32Array.__ctor__SystemInt32__SystemUInt32Array".to_owned(), ( Box::new(SystemUInt32Array__ctor__SystemInt32__SystemUInt32Array), 2 ));
+  map.insert("SystemUInt32Array.__Set__SystemInt32_SystemUInt32__SystemVoid".to_owned(), ( Box::new(SystemUInt32Array__Set__SystemInt32_SystemUInt32__SystemVoid), 3 ));
+  map.insert("SystemUInt32Array.__Get__SystemInt32__SystemUInt32".to_owned(), ( Box::new(SystemUInt32Array__Get__SystemInt32__SystemUInt32), 3 ));
   map.insert("SystemUInt32.__op_Addition__SystemUInt32_SystemUInt32__SystemUInt32".to_owned(), ( Box::new(SystemUInt32__op_Addition__SystemUInt32_SystemUInt32__SystemUInt32), 3 ));
   map.insert("SystemUInt32.__op_LessThan__SystemUInt32_SystemUInt32__SystemBoolean".to_owned(), ( Box::new(SystemUInt32__op_LessThan__SystemUInt32_SystemUInt32__SystemBoolean), 3 ));
   map.insert("SystemUInt32.__op_Equality__SystemUInt32_SystemUInt32__SystemBoolean".to_owned(), ( Box::new(SystemUInt32__op_Equality__SystemUInt32_SystemUInt32__SystemBoolean), 3 ));

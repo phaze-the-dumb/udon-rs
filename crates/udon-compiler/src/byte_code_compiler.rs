@@ -1,12 +1,16 @@
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 
 use indexmap::IndexMap;
 use phf::phf_map;
+use udon_symbols::Value;
 use udon_vm::OpCode;
 
+use crate::compile_time_heap::{CompileTimeHeap, CompileTimeStack};
+
 static EXPORTABLE_FUNCTIONS: phf::Map<&'static str, &'static str> = phf_map! {
-  "Start" => "_start",
-  "Update" => "_update"
+  "Start__" => "_start",
+  "Update__" => "_update",
+  "Awake__" => "_awake",
 };
 
 #[derive(Debug, Clone)]
@@ -74,6 +78,10 @@ impl ByteCodeFunction{
     }
   }
 
+  pub fn rename( &mut self, name: String ){
+    self.name = name;
+  }
+
   pub fn build( self, udon_compiler: &mut ByteCodeCompiler ){
     udon_compiler.functions.insert(self.name.clone(), self);
   }
@@ -92,30 +100,73 @@ impl ByteCodeCompiler{
     }
   }
 
-  pub fn compile( self ) -> CompiledUdon{
+  pub fn compile( self, heap: &mut CompileTimeHeap ) -> CompiledUdon{
     let mut entry_points = HashMap::new();
     let mut bytes = vec![];
 
-    let mut offset = 0;
+    // Push init
+    let mut has_init = false;
+    let mut init_block = vec![];
+    let stack = CompileTimeStack::new(heap, &mut init_block, 64);
 
-    for ( fn_name, fn_body ) in &self.functions{
-      let Some(udon_fn_name) = EXPORTABLE_FUNCTIONS.get(&fn_name).map(|x| *x) else { continue; };
-      entry_points.insert(udon_fn_name.to_owned(), bytes.len());
+    // Figure out function starts
+    let mut function_start = HashMap::new();
+    let mut functions = vec![];
 
-      if udon_fn_name == "_start"{
-        for ( fn_name, fn_body ) in &self.functions{
-          dbg!(&fn_name);
-          if !fn_name.starts_with("init:"){ continue; }
-          offset += compile_function(&mut bytes, &fn_body.blocks, &self.functions, offset);
+    {
+      let mut byte_index = 0;
+
+      for ( name, func ) in self.functions{
+        function_start.insert(name.clone(), byte_index);
+
+        if name == "Start__"{
+          assert_eq!(22, init_block.len());
+          byte_index += init_block.len() * 4;
         }
+
+        for ( _, block ) in &func.blocks{
+          for op in block{
+            if let UdonInstruction::CallInternal(_) = op{
+              byte_index += 18 * 4;
+              // Internal function calls are actually 18 instructions instead of 1. Thanks UDON
+            } else{
+              byte_index += 4;
+            }
+          }
+        }
+
+        byte_index += 18 * 4; // Getting return address
+        functions.push(( name, func ));
       }
-
-      offset += compile_function(&mut bytes, &fn_body.blocks, &self.functions, offset);
-
-      bytes.push((OpCode::Jump as u32).to_be_bytes());
-      bytes.push((i32::MAX - 3).to_be_bytes());
     }
 
+    for ( name, function ) in functions{
+      let expected_start = *function_start.get(&name).unwrap();
+      assert_eq!(expected_start, bytes.len() * 4);
+
+      match EXPORTABLE_FUNCTIONS.get(&name){
+        Some(name) => {
+          entry_points.insert((*name).to_owned(), bytes.len());
+
+          if *name == "_start"{
+            has_init = true;
+            bytes.append(&mut init_block);
+          }
+
+          compile_function(function, &mut bytes, &stack, heap, &function_start);
+        },
+        None => {
+          compile_function(function, &mut bytes, &stack, heap, &function_start);
+        }
+      }
+    }
+
+    if !has_init{
+      entry_points.insert("_start".to_owned(), bytes.len());
+      bytes.append(&mut init_block);
+    }
+
+    let bytes: Vec<_> = bytes.iter().map(|x| x.to_be_bytes()).collect();
     CompiledUdon { entry_points, bytes: bytes.concat() }
   }
 }
@@ -126,61 +177,54 @@ pub struct CompiledUdon{
 }
 
 fn compile_function( 
-  bytes: &mut Vec<[ u8; 4 ]>, 
-  fn_body: &IndexMap<u64, Vec<UdonInstruction>>,
-  functions: &HashMap<String, ByteCodeFunction>,
-  offset: usize
-) -> usize{
-  let mut byte_code_index = 0;
-  let mut byte_code = Vec::new();
+  function: ByteCodeFunction,
+  bytes: &mut Vec<u32>,
+  stack: &CompileTimeStack,
+  heap: &mut CompileTimeHeap,
+  function_start: &HashMap<String, usize>
+){
+  // Function code
+  let offset = bytes.len() as u32 * 4;
+  let mut byte_code_index: u32 = 0;
   let mut blocks = HashMap::new();
 
-  let mut fn_bytes_map = VecDeque::new();
+  for ( block_addr, instructions ) in &function.blocks{
+    blocks.insert(block_addr, byte_code_index);
+    for op in instructions{
+      if let UdonInstruction::CallInternal(_) = op{
+        byte_code_index += 18 * 4; 
+        // Internal function calls are actually 18 instructions instead of 1. Thanks UDON
+      } else {
+        byte_code_index += 4;
+      }
+    }
+  }
 
-  for ( block_addr, block ) in fn_body{
-    blocks.insert(*block_addr, byte_code_index);
+  for ( addr, instructions ) in &function.blocks{
+    let expected_addr = *blocks.get(addr).unwrap() + offset;
+    assert_eq!(expected_addr as usize, bytes.len() * 4);
 
-    for inst in block{
-      match inst.clone(){
-        UdonInstruction::CallInternal(call_fn_name) => {
-          let fn_body = functions.get(&call_fn_name).unwrap();
+    for op in instructions{
+      match op{
+        UdonInstruction::CallInternal(name) => {
+          // Return address should be the current position +16 (stack push), +2 (jump command)
+          let return_addr = heap.push_const_value(Value::UInt((bytes.len() as u32 + 16 + 2) * 4));
+          stack.push(bytes, heap, return_addr as u32);
 
-          byte_code_index += 4;
-          byte_code.push(UdonInstruction::OpCode(OpCode::Nop));
+          let function_addr = *function_start.get(name).unwrap();
 
-          let mut fn_bytes = vec![];
-          let length = compile_function(&mut fn_bytes, &fn_body.blocks, functions, offset + byte_code_index);
-
-          fn_bytes_map.push_back(fn_bytes);
-          byte_code_index += length;
-
-          byte_code.push(inst.clone());
-
-          byte_code_index += 4;
-          byte_code.push(UdonInstruction::OpCode(OpCode::Nop));
+          bytes.push(OpCode::Jump as u32);
+          bytes.push(function_addr as u32);
         },
-        n @ _ => {
-          byte_code_index += 4;
-          byte_code.push(n);
-        }
-      }      
+        UdonInstruction::BlockAddr(addr) => bytes.push(*blocks.get(&addr).unwrap() + offset),
+        UdonInstruction::OpCode(code) => bytes.push(code.clone() as u32),
+        UdonInstruction::Value(value) => bytes.push(*value)
+      }
     }
   }
 
-  let length = byte_code.len() * 4;
-  for byte in byte_code{
-    match byte{
-      UdonInstruction::CallInternal(_) => {
-        let fn_bytes = fn_bytes_map.pop_front().unwrap();
-        for byte in fn_bytes{ bytes.push(byte); }
-      },
-      UdonInstruction::BlockAddr(addr) => {
-        bytes.push((( *blocks.get(&addr).unwrap() + offset ) as u32).to_be_bytes())
-      },
-      UdonInstruction::OpCode(code) => bytes.push((code as u32).to_be_bytes()),
-      UdonInstruction::Value(value) => bytes.push(value.to_be_bytes()),
-    }
-  }
-
-  length
+  // Check return address
+  let jump_addr = stack.pop(bytes, heap);
+  bytes.push(OpCode::JumpIndirect as u32);
+  bytes.push(jump_addr);
 }

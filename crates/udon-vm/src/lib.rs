@@ -69,6 +69,11 @@ impl UdonVM{
     self.stack.clone().into()
   }
 
+  pub fn goto( &mut self, fn_name: String ){
+    let Some(addr) = self.entry_points.get(&fn_name).map(|x| *x) else{ panic!("Cannot find function {}", fn_name) };
+    self.program_counter = addr / 4;
+  }
+
   pub fn call( &mut self, fn_name: &'static str ) -> u32{
     let Some(addr) = self.entry_points.get(fn_name).map(|x| *x) else{ panic!("Cannot find function {}", fn_name) };
 
@@ -89,7 +94,7 @@ impl UdonVM{
     let opcode = OpCode::try_from(self.processed_bytes[self.program_counter]).unwrap();
 
     if self.debug{
-      print!("{:?} ", opcode);
+      print!("{:?} ", &opcode);
     }
 
     match opcode{
